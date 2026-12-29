@@ -63,11 +63,11 @@ section{scroll-margin-top:1rem}
 .scramble-wrap{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
 .scramble-text{font-size:1.25rem;line-height:1.45;font-weight:600;word-break:break-word;margin-top:.25rem}
 @media(min-width:640px){.scramble-text{font-size:1.5rem}}
+.scramble-text.long{font-size:1rem;line-height:1.55}
+@media(min-width:640px){.scramble-text.long{font-size:1.125rem}}
 .net{display:grid;grid-template-columns:repeat(4,auto);gap:3px;padding-top:.25rem;flex-shrink:0}
-.net-face{display:grid;grid-template-columns:repeat(3,9px);gap:1.5px}
-.net-face.big{grid-template-columns:repeat(3,11px)}
-.net-cell{width:9px;height:9px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.net-face.big .net-cell{width:11px;height:11px}
+.net-face{display:grid;gap:1.5px}
+.net-cell{border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 
 /* timer pad */
 .pad{height:36vh;min-height:14rem;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -216,7 +216,13 @@ var MOVE_PLAIN = {
   "f":"拉（兩層）","f'":"推（兩層）","f2":"拉2（兩層）",
   "x":"整顆往上翻","x'":"整顆往下翻","x2":"整顆往上翻2",
   "y":"整顆往右轉","y'":"整顆往左轉","y2":"整顆往右轉2",
-  "z":"整顆往右倒","z'":"整顆往左倒","z2":"整顆往右倒2"
+  "z":"整顆往右倒","z'":"整顆往左倒","z2":"整顆往右倒2",
+  "Uw":"左（兩層）","Uw'":"右（兩層）","Uw2":"右2（兩層）",
+  "Rw":"上（兩層）","Rw'":"下（兩層）","Rw2":"上2（兩層）",
+  "Fw":"拉（兩層）","Fw'":"推（兩層）","Fw2":"拉2（兩層）",
+  "Lw":"左下（兩層）","Lw'":"左上（兩層）","Lw2":"左2（兩層）",
+  "Bw":"後左（兩層）","Bw'":"後右（兩層）","Bw2":"後2（兩層）",
+  "Dw":"底右（兩層）","Dw'":"底左（兩層）","Dw2":"底2（兩層）"
 };
 function plainAlg(alg){
   return alg.split(/\s+/).filter(Boolean).map(function(m){ return MOVE_PLAIN[m] || m; }).join(" → ");
@@ -231,8 +237,33 @@ var NORMALS = {
   U:{x:0,y:1,z:0}, D:{x:0,y:-1,z:0}, R:{x:1,y:0,z:0},
   L:{x:-1,y:0,z:0}, F:{x:0,y:0,z:1}, B:{x:0,y:0,z:-1}
 };
+var CUBE_SIZES = [2,3,4,5];
+var SCRAMBLE_LENGTHS = {2:11, 3:20, 4:40, 5:60};
+function scrambleTokens(size){
+  if (size === 2) return ["U","R","F"];
+  if (size === 4) return ["U","R","F","D","L","B","Uw","Rw","Fw"];
+  if (size === 5) return ["U","R","F","D","L","B","Uw","Rw","Fw","Dw","Lw","Bw"];
+  return FACES.slice();
+}
+function generateScrambleFor(size){
+  size = size || 3;
+  var length = SCRAMBLE_LENGTHS[size] || 20;
+  var tokens = scrambleTokens(size);
+  var moves = [], picked = [], mods = ["","'","2"];
+  while (moves.length < length){
+    var token = tokens[Math.floor(Math.random()*tokens.length)];
+    var face = token[0];
+    var prev = picked[picked.length-1], prev2 = picked[picked.length-2];
+    if (face === prev) continue;
+    if (prev && prev2 && AXIS[face]===AXIS[prev] && AXIS[prev]===AXIS[prev2]) continue;
+    picked.push(face);
+    moves.push(token + mods[Math.floor(Math.random()*mods.length)]);
+  }
+  return moves.join(" ");
+}
 function generateScramble(length){
-  length = length || 20;
+  /* 舊呼叫相容：3×3 */
+  if (!length) return generateScrambleFor(3);
   var moves = [], picked = [], mods = ["","'","2"];
   while (moves.length < length){
     var face = FACES[Math.floor(Math.random()*FACES.length)];
@@ -244,14 +275,23 @@ function generateScramble(length){
   }
   return moves.join(" ");
 }
-function solvedStickers(){
-  var out = [];
+function cubeCoords(size){
+  var max = size - 1, out = [];
+  for (var v=-max; v<=max; v+=2) out.push(v);
+  return out;
+}
+function solvedStickers(size){
+  size = size || 3;
+  var coords = cubeCoords(size), max = size - 1, out = [];
   FACES.forEach(function(face){
     var n = NORMALS[face];
-    for (var a=-1;a<=1;a++) for (var b=-1;b<=1;b++){
-      var pos = n.x!==0 ? {x:n.x,y:a,z:b} : n.y!==0 ? {x:a,y:n.y,z:b} : {x:a,y:b,z:n.z};
-      out.push({pos:pos, normal:{x:n.x,y:n.y,z:n.z}, color:face, home:pos});
-    }
+    coords.forEach(function(a){
+      coords.forEach(function(b){
+        var pos = n.x!==0 ? {x:n.x*max,y:a,z:b}
+          : n.y!==0 ? {x:a,y:n.y*max,z:b} : {x:a,y:b,z:n.z*max};
+        out.push({pos:pos, normal:{x:n.x,y:n.y,z:n.z}, color:face, home:pos});
+      });
+    });
   });
   return out;
 }
@@ -264,7 +304,9 @@ function rotateVec(v,u,q){
   var c = cross(u,v), sign = q>0 ? 1 : -1;
   return {x:s.x+sign*c.x, y:s.y+sign*c.y, z:s.z+sign*c.z};
 }
-function applyMove(stickers, move){
+function applyMove(stickers, move, size){
+  size = size || 3;
+  var max = size - 1;
   var base = move.replace(/['2]$/,"");
   var q = move.endsWith("'") ? 1 : move.endsWith("2") ? 2 : -1;
   var normal, inLayer;
@@ -274,13 +316,14 @@ function applyMove(stickers, move){
   } else if (base==="M"||base==="E"||base==="S"){
     normal = NORMALS[{M:"L",E:"D",S:"F"}[base]];
     inLayer = function(s){ return dot(s.pos,normal)===0; };
-  } else if ("urfdlb".indexOf(base) >= 0){
-    normal = NORMALS[base.toUpperCase()];
-    inLayer = function(s){ return dot(s.pos,normal) >= 0; };
+  } else if (/^[URFDLB]w$/.test(base) || "urfdlb".indexOf(base) >= 0){
+    /* 寬轉：外層 + 相鄰一層（3×3 的小寫 r 等同 Rw） */
+    normal = NORMALS[base[0].toUpperCase()];
+    inLayer = function(s){ return dot(s.pos,normal) >= max - 2; };
   } else {
     normal = NORMALS[base];
     if (!normal) return stickers;
-    inLayer = function(s){ return dot(s.pos,normal)===1; };
+    inLayer = function(s){ return dot(s.pos,normal)===max; };
   }
   return stickers.map(function(s){
     if (!inLayer(s)) return s;
@@ -288,9 +331,9 @@ function applyMove(stickers, move){
             color:s.color, home:s.home};
   });
 }
-function applyAlg(stickers, alg){
+function applyAlg(stickers, alg, size){
   var r = stickers;
-  alg.split(/\s+/).filter(Boolean).forEach(function(m){ r = applyMove(r,m); });
+  alg.split(/\s+/).filter(Boolean).forEach(function(m){ r = applyMove(r,m,size); });
   return r;
 }
 function invertMove(move){
@@ -305,26 +348,36 @@ function faceOfNormal(n){
   }
   return "U";
 }
-function faceIndex(face,pos){
+function faceIndex(face,pos,size){
+  size = size || 3;
+  var max = size - 1;
+  function idx(v){ return (v + max) / 2; }
   var row,col;
-  if (face==="U"){ row=pos.z+1; col=pos.x+1; }
-  else if (face==="D"){ row=1-pos.z; col=pos.x+1; }
-  else if (face==="F"){ row=1-pos.y; col=pos.x+1; }
-  else if (face==="B"){ row=1-pos.y; col=1-pos.x; }
-  else if (face==="R"){ row=1-pos.y; col=1-pos.z; }
-  else { row=1-pos.y; col=pos.z+1; }
-  return row*3+col;
+  if (face==="U"){ row=idx(pos.z); col=idx(pos.x); }
+  else if (face==="D"){ row=(size-1)-idx(pos.z); col=idx(pos.x); }
+  else if (face==="F"){ row=(size-1)-idx(pos.y); col=idx(pos.x); }
+  else if (face==="B"){ row=(size-1)-idx(pos.y); col=(size-1)-idx(pos.x); }
+  else if (face==="R"){ row=(size-1)-idx(pos.y); col=(size-1)-idx(pos.z); }
+  else { row=(size-1)-idx(pos.y); col=idx(pos.z); }
+  return row*size+col;
 }
-function netOf(stickers){
+function netOf(stickers, size){
+  size = size || 3;
   var net = {};
-  FACES.forEach(function(f){ net[f] = [f,f,f,f,f,f,f,f,f]; });
+  FACES.forEach(function(f){
+    net[f] = [];
+    for (var i=0;i<size*size;i++) net[f].push(f);
+  });
   stickers.forEach(function(s){
     var face = faceOfNormal(s.normal);
-    net[face][faceIndex(face,s.pos)] = s.color;
+    net[face][faceIndex(face,s.pos,size)] = s.color;
   });
   return net;
 }
-function scrambleNet(scramble){ return netOf(applyAlg(solvedStickers(), scramble)); }
+function scrambleNet(scramble, size){
+  size = size || 3;
+  return netOf(applyAlg(solvedStickers(size), scramble, size), size);
+}
 
 /* F2L 辨認圖：把公式倒著轉回還原的方塊（十字在底、插右前槽），
    只畫要插的角邊和中心，其他灰色。 */
@@ -372,10 +425,10 @@ function lastLayerCaseNet(alg){
   var inverse = moves.slice().reverse().map(invertMove).join(" ");
   return netOf(applyAlg(start, inverse));
 }
-function cubeIsSolved(stickers){
-  var net = netOf(stickers);
+function cubeIsSolved(stickers, size){
+  var net = netOf(stickers, size || 3);
   return FACES.every(function(f){
-    return net[f].every(function(c){ return c === net[f][4]; });
+    return net[f].every(function(c){ return c === net[f][0]; });
   });
 }
 
@@ -409,11 +462,14 @@ function shuffled(items){
 /* ================= 儲存（localStorage） ================= */
 var STORE_KEY = "cube-timer-offline-v1";
 var store = {
-  solves: [],           /* 新到舊 */
+  solves: [],           /* 新到舊，每筆有 size；舊紀錄沒有 size 的算 3×3 */
   settings: {targetMs:20000, startingBestMs:23000},
-  gameRecords: [],      /* 新到舊 */
-  nextId: 1
+  gameRecords: [],      /* 新到舊，虛擬魔方紀錄有 size；舊的算 3×3 */
+  nextId: 1,
+  timerSize: 3,
+  vcubeSize: 3
 };
+function validSize(v){ return CUBE_SIZES.indexOf(v) >= 0 ? v : 3; }
 try {
   var raw = window.localStorage.getItem(STORE_KEY);
   if (raw){
@@ -422,14 +478,17 @@ try {
     if (parsed && parsed.settings) store.settings = parsed.settings;
     if (parsed && Array.isArray(parsed.gameRecords)) store.gameRecords = parsed.gameRecords;
     if (parsed && parsed.nextId) store.nextId = parsed.nextId;
+    if (parsed) store.timerSize = validSize(parsed.timerSize);
+    if (parsed) store.vcubeSize = validSize(parsed.vcubeSize);
   }
 } catch (e) { /* 存不了就只用這次開啟的紀錄 */ }
 function saveStore(){
   try { window.localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
 }
-function addSolve(timeMs, scramble, penalty){
+function addSolve(timeMs, scramble, penalty, size){
   var solve = {id:store.nextId++, timeMs:timeMs, scramble:scramble,
-               penalty:penalty, createdAt:new Date().toISOString()};
+               penalty:penalty, size:validSize(size),
+               createdAt:new Date().toISOString()};
   store.solves.unshift(solve);
   saveStore();
   return solve;
@@ -449,7 +508,13 @@ function solveLabel(solve){
   var base = formatTime(effectiveMs(solve));
   return solve.penalty === "+2" ? base + "+" : base;
 }
-function chronological(){ return store.solves.slice().reverse(); }
+function solvesFor(size){
+  size = validSize(size);
+  return store.solves.filter(function(s){ return validSize(s.size) === size; });
+}
+function chronological(size){
+  return solvesFor(size).slice().reverse();
+}
 function averageText(chrono, n){
   if (chrono.length < n) return "—";
   var recent = chrono.slice(-n);
@@ -466,12 +531,16 @@ function averageText(chrono, n){
 }
 
 /* ================= 圖形 ================= */
-function netHtml(net, colors, big){
+function netHtml(net, colors, cellPx, size){
+  size = size || 3;
+  cellPx = cellPx || 9;
   function face(f){
     var cells = net[f].map(function(c){
-      return '<div class="net-cell" style="background:' + colors[c] + '"></div>';
+      return '<div class="net-cell" style="width:' + cellPx + 'px;height:' + cellPx +
+        'px;background:' + colors[c] + '"></div>';
     }).join("");
-    return '<div class="net-face' + (big ? " big" : "") + '">' + cells + "</div>";
+    return '<div class="net-face" style="grid-template-columns:repeat(' + size + ',' +
+      cellPx + 'px)">' + cells + "</div>";
   }
   return '<div class="net" role="img" aria-label="方塊展開圖">' +
     "<div></div>" + face("U") + "<div></div><div></div>" +
@@ -484,38 +553,41 @@ function cellPoints(origin,u,v,row,col){
   var pts = [[x,y],[x+u[0],y+u[1]],[x+u[0]+v[0],y+u[1]+v[1]],[x+v[0],y+v[1]]];
   return pts.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" ");
 }
-var THIRD = 40/3, SIXTH = 20/3;
+var THIRD = 40/3, SIXTH = 20/3; /* 3×3 公式圖用 */
 /* 等角圖：頂面 + 前面（左）+ 右面（右），後方小條是左面/後面最上面一排。
    cellSvg(face, index) 回傳該格的 polygon 屬性字串（fill/stroke/data-*）。 */
-function isoSvg(cellSvg, topLabelColor){
+function isoSvg(cellSvg, topLabelColor, size){
+  size = size || 3;
+  var cell = 40/size, half = 20/size;
   function faceCells(face, origin, u, v){
     var out = "";
-    for (var i=0;i<9;i++){
-      out += '<polygon points="' + cellPoints(origin,u,v,Math.floor(i/3),i%3) + '" ' +
-             cellSvg(face,i) + "/>";
+    for (var i=0;i<size*size;i++){
+      out += '<polygon points="' +
+        cellPoints(origin,u,v,Math.floor(i/size),i%size) + '" ' +
+        cellSvg(face,i) + "/>";
     }
     return out;
   }
   function strip(face, start, step, offset){
     var out = "";
-    for (var i=0;i<3;i++){
+    for (var i=0;i<size;i++){
       var x = start[0] + i*step[0], y = start[1] + i*step[1];
       var pts = [[x,y],[x+step[0],y+step[1]],
                  [x+step[0]+offset[0],y+step[1]+offset[1]],[x+offset[0],y+offset[1]]];
       out += '<polygon points="' +
         pts.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" ") +
-        '" ' + cellSvg(face, 2-i, true) + "/>";
+        '" ' + cellSvg(face, (size-1)-i, true) + "/>";
     }
     return out;
   }
   return '<svg viewBox="0 0 100 98" aria-hidden="true">' +
-    strip("L",[10,34],[THIRD,-SIXTH],[-2.5,-5]) +
-    strip("B",[50,14],[THIRD,SIXTH],[2.5,-5]) +
+    strip("L",[10,34],[cell,-half],[-2.5,-5]) +
+    strip("B",[50,14],[cell,half],[2.5,-5]) +
     '<text x="13" y="13" font-size="7" fill="var(--dim)">左</text>' +
     '<text x="83" y="13" font-size="7" fill="var(--dim)">後</text>' +
-    faceCells("U",[50,14],[THIRD,SIXTH],[-THIRD,SIXTH]) +
-    faceCells("F",[10,34],[THIRD,SIXTH],[0,THIRD]) +
-    faceCells("R",[50,54],[THIRD,-SIXTH],[0,THIRD]) +
+    faceCells("U",[50,14],[cell,half],[-cell,half]) +
+    faceCells("F",[10,34],[cell,half],[0,cell]) +
+    faceCells("R",[50,54],[cell,-half],[0,cell]) +
     '<text x="50" y="36.5" font-size="7" font-weight="700" text-anchor="middle" fill="' +
       topLabelColor + '" pointer-events="none">頂</text>' +
     '<text x="30" y="66.5" font-size="7" font-weight="700" text-anchor="middle" fill="#ffffff" pointer-events="none">前</text>' +
@@ -577,8 +649,9 @@ function skeletonHtml(){
   '</nav>' +
 
   '<section id="timer" aria-label="打亂公式" style="padding-top:1rem">' +
-    '<div class="scramble-wrap"><div style="min-width:0;flex:1">' +
-      '<p class="small" style="font-weight:500;color:var(--dim)">3×3 打亂 · 白色朝上、綠色朝前</p>' +
+    '<div class="row" id="timer-size-row" role="group" aria-label="計時器方塊大小"></div>' +
+    '<div class="scramble-wrap" style="margin-top:.75rem"><div style="min-width:0;flex:1">' +
+      '<p class="small" id="scramble-label" style="font-weight:500;color:var(--dim)"></p>' +
       '<p class="scramble-text mono" id="scramble-text"></p>' +
       '<button type="button" class="pill" id="new-scramble" style="margin-top:.5rem">換一組打亂</button>' +
     '</div><div id="scramble-net"></div></div>' +
@@ -621,7 +694,8 @@ function skeletonHtml(){
 /* ================= 計時器 ================= */
 var INSPECTION_MS = 15000, HOLD_READY_MS = 350;
 var timer = {
-  scramble: generateScramble(),
+  size: store.timerSize,
+  scramble: generateScrambleFor(store.timerSize),
   phase: "idle",           /* idle | inspect | holding | ready | running */
   displayMs: 0,
   inspectLeftMs: INSPECTION_MS,
@@ -662,8 +736,47 @@ function newScramble(){
   if (timer.phase === "running" || timer.phase === "holding") return;
   timer.inspectStart = null;
   if (timer.phase === "inspect" || timer.phase === "ready") timer.phase = "idle";
-  timer.scramble = generateScramble();
+  timer.scramble = generateScrambleFor(timer.size);
   renderScramble(); renderPad();
+}
+function setTimerSize(size){
+  size = validSize(size);
+  if (size === timer.size) return;
+  if (timer.phase === "running" || timer.phase === "holding" ||
+      timer.phase === "ready") return;
+  cancelTimer();
+  timer.size = size;
+  store.timerSize = size;
+  saveStore();
+  timer.scramble = generateScrambleFor(size);
+  timer.displayMs = 0;
+  timer.lastResult = 0;
+  timer.lastSolveId = null;
+  timer.notice = "";
+  historyState.visibleCount = 30;
+  historyState.confirmClear = false;
+  historyState.confirmDeleteId = null;
+  renderTimerSize();
+  renderScramble(); renderPad(); renderNotice(); renderLastPenalty();
+  renderGoalStats(); renderHistory();
+}
+function renderTimerSize(){
+  var row = $("timer-size-row");
+  if (!row) return;
+  row.innerHTML = CUBE_SIZES.map(function(n){
+    return '<button type="button" class="pill' + (timer.size === n ? " on" : "") +
+      '" data-timer-size="' + n + '" aria-pressed="' + (timer.size === n) + '">' +
+      n + "×" + n + "</button>";
+  }).join("");
+  row.querySelectorAll("[data-timer-size]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setTimerSize(Number(btn.getAttribute("data-timer-size")));
+    });
+  });
+  var wideNote = timer.size >= 4
+    ? " · Rw 是右邊兩層一起轉，Uw、Fw 也是兩層" : "";
+  $("scramble-label").textContent = timer.size + "×" + timer.size +
+    " 打亂 · 白色朝上、綠色朝前" + wideNote;
 }
 function beginHold(){
   setPhase("holding");
@@ -693,17 +806,22 @@ function stopSolve(){
   timer.displayMs = timeMs;
   timer.phase = "idle";
   var usedScramble = timer.scramble;
-  timer.scramble = generateScramble();
+  timer.scramble = generateScrambleFor(timer.size);
 
-  var chrono = chronological();
+  var chrono = chronological(timer.size);
   var valid = chrono.map(effectiveMs).filter(function(v){ return v !== null; });
   var best = valid.length ? Math.min.apply(null, valid) : null;
   var effective = penalty === "dnf" ? null : timeMs + (penalty === "+2" ? 2000 : 0);
-  var previousBest = Math.min(store.settings.startingBestMs,
-                              best === null ? Infinity : best);
-  if (effective !== null && effective <= store.settings.targetMs &&
+  var previousBest = timer.size === 3
+    ? Math.min(store.settings.startingBestMs, best === null ? Infinity : best)
+    : (best === null ? Infinity : best);
+  if (timer.size === 3 && effective !== null &&
+      effective <= store.settings.targetMs &&
       previousBest > store.settings.targetMs){
     timer.notice = "進 " + formatTime(store.settings.targetMs) + " 秒內了，目標達成！";
+  } else if (effective !== null && best === null && timer.size !== 3){
+    timer.notice = timer.size + "×" + timer.size + " 第一筆紀錄 " +
+      formatTime(effective) + " 秒！";
   } else if (effective !== null && effective < previousBest){
     timer.notice = "新紀錄 " + formatTime(effective) + " 秒！";
   } else if (penalty === "+2"){
@@ -713,7 +831,7 @@ function stopSolve(){
   } else {
     timer.notice = "";
   }
-  var solve = addSolve(timeMs, usedScramble, penalty);
+  var solve = addSolve(timeMs, usedScramble, penalty, timer.size);
   timer.lastSolveId = solve.id;
   renderScramble(); renderPad(); renderNotice(); renderLastPenalty();
   renderGoalStats(); renderHistory();
@@ -751,8 +869,12 @@ function cancelTimer(){
   setPhase("idle");
 }
 function renderScramble(){
-  $("scramble-text").textContent = timer.scramble;
-  $("scramble-net").innerHTML = netHtml(scrambleNet(timer.scramble), FACE_COLORS, false);
+  var el = $("scramble-text");
+  el.textContent = timer.scramble;
+  el.className = "scramble-text mono" + (timer.size >= 4 ? " long" : "");
+  var cellPx = {2:13, 3:9, 4:7, 5:6}[timer.size];
+  $("scramble-net").innerHTML = netHtml(
+    scrambleNet(timer.scramble, timer.size), FACE_COLORS, cellPx, timer.size);
   $("new-scramble").disabled = timer.phase === "running";
 }
 function renderPad(){
@@ -826,7 +948,7 @@ function renderLastPenalty(){
 
 /* ================= 目標 / 統計 / 趨勢 ================= */
 function renderGoalStats(){
-  var chrono = chronological();
+  var chrono = chronological(timer.size);
   var valid = chrono.map(effectiveMs).filter(function(v){ return v !== null; });
   var best = valid.length ? Math.min.apply(null, valid) : null;
   var mean = valid.length
@@ -844,6 +966,7 @@ function renderGoalStats(){
         (settings.startingBestMs - settings.targetMs)))
     : goalReached ? 1 : 0;
 
+  $("goal-card").style.display = timer.size === 3 ? "" : "none";
   $("goal-card").innerHTML =
     '<div class="goal-head"><h2 style="font-size:1rem">目標：' +
       formatTime(settings.targetMs) + ' 秒內</h2>' +
@@ -886,9 +1009,11 @@ function renderTrend(chrono){
     .filter(function(v){ return v !== null; });
   if (values.length < 2){ slot.innerHTML = ""; return; }
 
+  var showTarget = timer.size === 3;
   var targetSec = store.settings.targetMs / 1000;
-  var lo = Math.min.apply(null, values.concat([targetSec]));
-  var hi = Math.max.apply(null, values.concat([targetSec]));
+  var rangeVals = showTarget ? values.concat([targetSec]) : values;
+  var lo = Math.min.apply(null, rangeVals);
+  var hi = Math.max.apply(null, rangeVals);
   var padAmt = Math.max(1, (hi-lo)*0.15);
   var yMin = Math.floor(lo - padAmt), yMax = Math.ceil(hi + padAmt);
   if (yMax <= yMin) yMax = yMin + 1;
@@ -936,13 +1061,18 @@ function renderTrend(chrono){
 
   slot.innerHTML =
     '<section aria-label="最近成績趨勢" class="card mt">' +
-      '<h2 style="font-size:1rem">最近 ' + data.length + " 次" +
-      '<span class="small dim" style="font-weight:400;margin-left:.5rem">紅色虛線是目標 ' +
-        formatTime(store.settings.targetMs) + " 秒，DNF 會斷開</span></h2>" +
+      '<h2 style="font-size:1rem">' + timer.size + "×" + timer.size +
+        " 最近 " + data.length + " 次" +
+      '<span class="small dim" style="font-weight:400;margin-left:.5rem">' +
+        (showTarget
+          ? "紅色虛線是目標 " + formatTime(store.settings.targetMs) + " 秒，DNF 會斷開"
+          : "DNF 會斷開") + "</span></h2>" +
       '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto;display:block;margin-top:.5rem" ' +
         'role="img" aria-label="最近成績趨勢圖">' + grid + xlabels +
-        '<line x1="' + L + '" x2="' + (W-R) + '" y1="' + y(targetSec) + '" y2="' + y(targetSec) +
-          '" stroke="#e3352b" stroke-dasharray="5 4"/>' + lines + dots +
+        (showTarget
+          ? '<line x1="' + L + '" x2="' + (W-R) + '" y1="' + y(targetSec) +
+            '" y2="' + y(targetSec) + '" stroke="#e3352b" stroke-dasharray="5 4"/>'
+          : "") + lines + dots +
       "</svg></section>";
 }
 
@@ -950,7 +1080,7 @@ function renderTrend(chrono){
 var historyState = {visibleCount:30, confirmDeleteId:null, confirmClear:false,
                     manualText:"", manualError:""};
 function renderHistory(){
-  var solves = store.solves, total = solves.length;
+  var solves = solvesFor(timer.size), total = solves.length;
   var hs = historyState;
   var dateFormat = new Intl.DateTimeFormat("zh-TW", {
     month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false
@@ -959,7 +1089,8 @@ function renderHistory(){
   var clearHtml = "";
   if (solves.length > 0){
     clearHtml = hs.confirmClear
-      ? '<span class="row small"><span class="dim">全部刪掉？</span>' +
+      ? '<span class="row small"><span class="dim">' + timer.size + "×" + timer.size +
+        ' 全部刪掉？</span>' +
         '<button type="button" id="clear-yes" style="color:var(--accent);font-weight:500">確定清除</button>' +
         '<button type="button" id="clear-no">取消</button></span>'
       : '<button type="button" id="clear-ask" class="small dim">清除全部</button>';
@@ -968,7 +1099,8 @@ function renderHistory(){
   var listHtml;
   if (solves.length === 0){
     listHtml = '<p class="small dim" style="margin-top:1rem">' +
-      "還沒有成績。打亂方塊後按住計時區、變綠放開，就開始第一組。</p>";
+      timer.size + "×" + timer.size +
+      " 還沒有成績。打亂方塊後按住計時區、變綠放開，就開始第一組。</p>";
   } else {
     listHtml = '<ul class="hist-list">' + solves.slice(0, hs.visibleCount).map(function(solve, i){
       var num = total - i;
@@ -1001,7 +1133,8 @@ function renderHistory(){
   }
 
   $("history-card").innerHTML =
-    '<div class="hist-head"><h2 style="font-size:1rem">成績紀錄</h2>' + clearHtml + "</div>" +
+    '<div class="hist-head"><h2 style="font-size:1rem">成績紀錄（' +
+      timer.size + "×" + timer.size + "）</h2>" + clearHtml + "</div>" +
     '<form class="manual" id="manual-form"><div class="field">' +
       '<label class="sr-only" for="manual-time">手動輸入成績（秒）</label>' +
       '<input id="manual-time" inputmode="decimal" placeholder="手動輸入秒數，如 21.34" value="' +
@@ -1021,7 +1154,7 @@ function renderHistory(){
       return;
     }
     hs.manualText = ""; hs.manualError = "";
-    addSolve(Math.round(seconds*1000), "", "none");
+    addSolve(Math.round(seconds*1000), "", "none", timer.size);
     renderGoalStats(); renderHistory();
   });
   var ask = $("clear-ask"), yes = $("clear-yes"), no = $("clear-no"), more = $("show-more");
@@ -1029,7 +1162,9 @@ function renderHistory(){
   if (no) no.addEventListener("click", function(){ hs.confirmClear = false; renderHistory(); });
   if (yes) yes.addEventListener("click", function(){
     hs.confirmClear = false;
-    store.solves = [];
+    store.solves = store.solves.filter(function(sv){
+      return validSize(sv.size) !== timer.size;
+    });
     timer.lastSolveId = null;
     saveStore();
     renderLastPenalty(); renderGoalStats(); renderHistory();
@@ -1071,7 +1206,7 @@ var settingsError = "";
 function renderSettings(){
   var s = store.settings;
   $("settings-card").innerHTML =
-    '<h2 style="font-size:1rem">目標設定</h2>' +
+    '<h2 style="font-size:1rem">3×3 目標設定</h2>' +
     '<form class="settings-grid" id="settings-form">' +
       '<div><label for="target-seconds">目標（秒）</label>' +
         '<input id="target-seconds" inputmode="decimal" value="' + (s.targetMs/1000) + '"></div>' +
@@ -1157,7 +1292,7 @@ function renderF2l(){
   }).join("");
 
   $("f2l").innerHTML =
-    "<h2>F2L 公式（全部 41 種，看圖辨認）</h2>" +
+    "<h2>3×3 F2L 公式（全部 41 種，看圖辨認）</h2>" +
     '<p class="lead" style="margin-top:.25rem">十字在底、插右前槽，41 種都在這裡：' +
       "前面中心是綠色、右面中心是紅色、頂面中心是黃色。" +
       "圖裡彩色、框比較粗的是要插的角塊和邊塊，灰色先不用管。" +
@@ -1308,7 +1443,7 @@ function renderCfop(){
   }).join("");
   var tabs = [["cross","十字 C"],["oll","OLL 57 種"],["pll","PLL 21 種"]];
   $("oll-pll").innerHTML =
-    "<h2>CFOP 其他公式：十字、OLL、PLL</h2>" +
+    "<h2>3×3 CFOP 其他公式：十字、OLL、PLL</h2>" +
     '<p class="lead" style="margin-top:.25rem">CFOP 的順序是十字 → F2L（上面）→ ' +
       "OLL（頂面變黃）→ PLL（頂層換位）。OLL 全部 57 種、PLL 全部 21 種都在這裡，" +
       "一樣看圖辨認、白話方向公式。</p>" +
@@ -1612,45 +1747,80 @@ function quizHtml(){
 }
 
 /* ================= 小遊戲：虛擬魔方 ================= */
-function dragMove(face, row, col, dx, dy){
+function bandToken(size, kind, index){
+  /* index 是從一邊數的第幾排；回傳拖曳正方向的轉法，反方向取 invertMove。
+     2×2 只有外層；4×4/5×5 第二排是寬轉（兩層）；5×5 中間排是中層；
+     3×3 中間排維持原本的中層/頂層轉法。 */
+  var tables = {
+    /* 頂面往右拖（後排往右 = 左， 前排往右 = 右） */
+    uspin: {2:["U","U'"], 3:["U","U'","U'"], 4:["U","Uw","Uw'","U'"],
+            5:["U","Uw","Uw","Uw'","U'"]},
+    /* 頂面往前拖（左排往前 = 左下，右排往前 = 下） */
+    ufront:{2:["L","R'"], 3:["L","M","R'"], 4:["L","Lw","Rw'","R'"],
+            5:["L","Lw","M","Rw'","R'"]},
+    /* 前面往右拖（最上排 = 拉，其餘是水平層往右） */
+    fright:{2:["F","D"], 3:["F","E","D"], 4:["F","Uw'","Dw","D"],
+            5:["F","Uw'","E","Dw","D"]},
+    /* 前面往上拖（左排往上 = 左上，右排往上 = 上） */
+    fup:   {2:["L'","R"], 3:["L'","M'","R"], 4:["L'","Lw'","Rw","R"],
+            5:["L'","Lw'","M'","Rw","R"]},
+    /* 右面往後拖（最上排往後 = 左，最下排往後 = 底左） */
+    rback: {2:["U","D'"], 3:["U","E'","D'"], 4:["U","Uw","Dw'","D'"],
+            5:["U","Uw","E'","Dw'","D'"]}
+  };
+  var table = tables[kind][size] || tables[kind][3];
+  return table[Math.max(0, Math.min(table.length-1, index))];
+}
+function dragMove(face, row, col, dx, dy, size){
+  size = size || 3;
   if (face === "U"){
     var towardRight = (dx + 2*dy)/2;
     var towardFront = (2*dy - dx)/2;
     if (Math.abs(towardRight) >= Math.abs(towardFront)){
-      if (towardRight > 0) return row === 0 ? "U" : "U'";
-      return row === 0 ? "U'" : "U";
+      var uMove = bandToken(size, "uspin", row);
+      return towardRight > 0 ? uMove : invertMove(uMove);
     }
-    if (towardFront > 0) return col === 0 ? "L" : col === 1 ? "M" : "R'";
-    return col === 0 ? "L'" : col === 1 ? "M'" : "R";
+    var fMove = bandToken(size, "ufront", col);
+    return towardFront > 0 ? fMove : invertMove(fMove);
   }
   if (face === "F"){
     var tr = dx, tu = 0.5*dx - dy;
     if (Math.abs(tr) >= Math.abs(tu)){
-      if (tr > 0) return row === 0 ? "F" : row === 1 ? "E" : "D";
-      return row === 0 ? "F'" : row === 1 ? "E'" : "D'";
+      var rMove = bandToken(size, "fright", row);
+      return tr > 0 ? rMove : invertMove(rMove);
     }
-    if (tu > 0) return col === 0 ? "L'" : col === 1 ? "M'" : "R";
-    return col === 0 ? "L" : col === 1 ? "M" : "R'";
+    var upMove = bandToken(size, "fup", col);
+    return tu > 0 ? upMove : invertMove(upMove);
   }
   var towardBack = dx, towardUp = -0.5*dx - dy;
   if (Math.abs(towardUp) >= Math.abs(towardBack)){
     return towardUp > 0 ? "R" : "R'";
   }
-  if (towardBack > 0) return row === 0 ? "U" : row === 1 ? "E'" : "D'";
-  return row === 0 ? "U'" : row === 1 ? "E" : "D";
+  var bMove = bandToken(size, "rback", row);
+  return towardBack > 0 ? bMove : invertMove(bMove);
 }
-var BUTTON_GROUPS = [
-  {label:"頂層", moves:["U'","U","U2"]},
-  {label:"右面", moves:["R","R'","R2"]},
-  {label:"前面", moves:["F","F'","F2"]},
-  {label:"左面", moves:["L","L'","L2"]},
-  {label:"後面", moves:["B","B'","B2"]},
-  {label:"底層", moves:["D","D'","D2"]},
-  {label:"中層", moves:["M","M'","E","E'"]},
-  {label:"整顆", moves:["y","y'"]}
-];
+function buttonGroupsFor(size){
+  var faces = [
+    {label:"頂層", moves:["U'","U","U2"], wide:["Uw'","Uw","Uw2"]},
+    {label:"右面", moves:["R","R'","R2"], wide:["Rw","Rw'","Rw2"]},
+    {label:"前面", moves:["F","F'","F2"], wide:["Fw","Fw'","Fw2"]},
+    {label:"左面", moves:["L","L'","L2"], wide:["Lw","Lw'","Lw2"]},
+    {label:"後面", moves:["B","B'","B2"], wide:["Bw","Bw'","Bw2"]},
+    {label:"底層", moves:["D","D'","D2"], wide:["Dw","Dw'","Dw2"]}
+  ];
+  var groups = faces.map(function(f){
+    return {label:f.label,
+            moves: size >= 4 ? f.moves.concat(f.wide) : f.moves};
+  });
+  if (size === 3 || size === 5){
+    groups.push({label:"中層", moves:["M","M'","E","E'"]});
+  }
+  groups.push({label:"整顆", moves:["y","y'"]});
+  return groups;
+}
 var vcube = {
-  stickers: solvedStickers(),
+  size: store.vcubeSize,
+  stickers: solvedStickers(store.vcubeSize),
   status: "solved",       /* solved | scrambled | playing | celebrated */
   moves: 0, history: [], scrambleText: "",
   elapsedMs: 0, clockRunning: false, fromScramble: false,
@@ -1658,7 +1828,8 @@ var vcube = {
 };
 function vcubeBestMs(){
   var solves = store.gameRecords.filter(function(r){
-    return r.scope === "virtual" && r.mode === "solve";
+    return r.scope === "virtual" && r.mode === "solve" &&
+      validSize(r.size) === vcube.size;
   });
   if (!solves.length) return null;
   return Math.min.apply(null, solves.map(function(r){ return r.score; }));
@@ -1685,11 +1856,11 @@ function vcubeDoMove(move, isUndo){
     vcube.history = isUndo ? vcube.history.slice(0,-1)
       : vcube.history.concat([move]);
   }
-  vcube.stickers = applyMove(vcube.stickers, move);
+  vcube.stickers = applyMove(vcube.stickers, move, vcube.size);
   vcube.moves = Math.max(0, nextMoves);
 
   if (current !== "solved" && current !== "celebrated" &&
-      nextMoves > 0 && cubeIsSolved(vcube.stickers)){
+      nextMoves > 0 && cubeIsSolved(vcube.stickers, vcube.size)){
     var ms = vcube.elapsedMs;
     vcube.clockRunning = false;
     var recorded = vcube.fromScramble;
@@ -1697,14 +1868,15 @@ function vcubeDoMove(move, isUndo){
     vcube.status = "celebrated";
     if (recorded){
       recordGame({scope:"virtual", mode:"solve", score:ms, correct:0,
-                  total:nextMoves, durationMs:ms, bestStreak:0});
+                  total:nextMoves, durationMs:ms, bestStreak:0,
+                  size:vcube.size});
     }
   }
   renderGames();
 }
 function vcubeScramble(){
-  var text = generateScramble();
-  vcube.stickers = applyAlg(solvedStickers(), text);
+  var text = generateScrambleFor(vcube.size);
+  vcube.stickers = applyAlg(solvedStickers(vcube.size), text, vcube.size);
   vcube.scrambleText = text;
   vcube.moves = 0;
   vcube.history = [];
@@ -1715,7 +1887,7 @@ function vcubeScramble(){
   renderGames();
 }
 function vcubeReset(){
-  vcube.stickers = solvedStickers();
+  vcube.stickers = solvedStickers(vcube.size);
   vcube.scrambleText = "";
   vcube.moves = 0;
   vcube.history = [];
@@ -1724,6 +1896,14 @@ function vcubeReset(){
   vcube.fromScramble = false;
   vcube.status = "solved";
   renderGames();
+}
+function setVcubeSize(size){
+  size = validSize(size);
+  if (size === vcube.size) return;
+  vcube.size = size;
+  store.vcubeSize = size;
+  saveStore();
+  vcubeReset();
 }
 function vcubeUndo(){
   var last = vcube.history[vcube.history.length-1];
@@ -1738,17 +1918,20 @@ setInterval(function(){
 }, 50);
 
 function vcubeHtml(){
-  var net = netOf(vcube.stickers);
+  var size = vcube.size;
+  var net = netOf(vcube.stickers, size);
   var best = vcubeBestMs();
+  var strokeW = size >= 5 ? "0.6" : size === 4 ? "0.75" : "0.9";
   var svg = isoSvg(function(face, i, isStrip){
     var attrs = 'fill="' + FACE_COLORS[net[face][i]] +
-      '" stroke="rgba(0,0,0,0.4)" stroke-width="0.9" stroke-linejoin="round"';
+      '" stroke="rgba(0,0,0,0.4)" stroke-width="' + strokeW +
+      '" stroke-linejoin="round"';
     if (!isStrip && (face === "U" || face === "F" || face === "R")){
-      attrs += ' data-face="' + face + '" data-row="' + Math.floor(i/3) +
-               '" data-col="' + (i%3) + '"';
+      attrs += ' data-face="' + face + '" data-row="' + Math.floor(i/size) +
+               '" data-col="' + (i%size) + '"';
     }
     return attrs;
-  }, "#17171c");
+  }, "#17171c", size);
 
   var statusText = vcube.status === "solved"
       ? "按「打亂」開始挑戰，或直接拖曳方塊自由轉。"
@@ -1758,9 +1941,18 @@ function vcubeHtml(){
                             : "自由轉中，轉回每一面都同色就成功。")
     : "";
 
+  var sizeChips = CUBE_SIZES.map(function(n){
+    return '<button type="button" class="pill alt' + (size === n ? " on" : "") +
+      '" data-vcube-size="' + n + '" aria-pressed="' + (size === n) + '">' +
+      n + "×" + n + "</button>";
+  }).join("");
   var html = '<p class="lead">白色朝上、綠色朝前、紅色在右邊。用手指在方塊上拖曳那一排就會轉，' +
     "也可以按下面的白話按鈕。圖後面標「左」「後」的小條是左面和後面最上面一排，" +
-    "右邊的小展開圖可以看到全部六面。</p>" +
+    "右邊的小展開圖可以看到全部六面。" +
+    (size >= 4 ? "標「兩層」的按鈕（Rw、Uw、Fw…）是外層加相鄰一層一起轉。" : "") +
+    "</p>" +
+    '<div class="row" style="margin-top:.75rem" role="group" ' +
+      'aria-label="虛擬魔方大小">' + sizeChips + "</div>" +
     '<div class="row" style="margin-top:.75rem">' +
       '<button type="button" class="btn-accent" id="vcube-scramble" ' +
         'style="padding:.5rem 1.25rem;font-size:1rem">打亂</button>' +
@@ -1773,7 +1965,8 @@ function vcubeHtml(){
       '<span class="small dim">' + vcube.moves + " 步</span>" +
     "</div>" +
     (best !== null
-      ? '<p class="small dim" style="margin-top:.35rem">最快還原紀錄：' +
+      ? '<p class="small dim" style="margin-top:.35rem">' + size + "×" + size +
+        ' 最快還原紀錄：' +
         '<span class="mono">' + formatTime(best) + "</span> 秒</p>" : "") +
     (vcube.scrambleText && vcube.status !== "celebrated"
       ? '<p class="mono dim" style="margin-top:.35rem;font-size:.75rem;word-break:break-word">打亂：' +
@@ -1798,10 +1991,10 @@ function vcubeHtml(){
   html += '<div class="vcube-wrap">' +
       '<div class="vcube" id="vcube-pad" role="application" ' +
         'aria-label="虛擬魔方：拖曳貼紙轉動，或用下方按鈕">' + svg + "</div>" +
-      netHtml(net, FACE_COLORS, true) +
+      netHtml(net, FACE_COLORS, {2:14, 3:11, 4:9, 5:7}[size], size) +
     "</div>";
 
-  html += '<div style="margin-top:.75rem">' + BUTTON_GROUPS.map(function(group){
+  html += '<div style="margin-top:.75rem">' + buttonGroupsFor(size).map(function(group){
     return '<div class="move-group"><span class="gl">' + esc(group.label) + "</span>" +
       '<div class="btns' + (group.moves.length === 4 ? " four" : "") + '">' +
       group.moves.map(function(move){
@@ -1876,6 +2069,11 @@ function renderGames(){
       });
     });
   } else {
+    $("games").querySelectorAll("[data-vcube-size]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        setVcubeSize(Number(btn.getAttribute("data-vcube-size")));
+      });
+    });
     $("vcube-scramble").addEventListener("click", vcubeScramble);
     $("vcube-reset").addEventListener("click", vcubeReset);
     $("vcube-undo").addEventListener("click", vcubeUndo);
@@ -1904,7 +2102,7 @@ function renderGames(){
       if (!drag || drag.pointerId !== ev.pointerId) return;
       var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
       if (Math.hypot(dx, dy) < 26) return;
-      var move = dragMove(drag.face, drag.row, drag.col, dx, dy);
+      var move = dragMove(drag.face, drag.row, drag.col, dx, dy, vcube.size);
       drag.x = ev.clientX; drag.y = ev.clientY;
       vcubeDoMove(move, false);
       /* renderGames 重建了 DOM，拖曳狀態存在 vcube.drag 裡繼續用 */
@@ -1986,6 +2184,7 @@ function init(){
     release();
   });
 
+  renderTimerSize();
   renderScramble();
   renderPad();
   renderNotice();
