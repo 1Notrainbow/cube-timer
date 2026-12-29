@@ -58,6 +58,10 @@ section{scroll-margin-top:1rem}
 .btn-accent{background:var(--accent);color:var(--on-accent);border-radius:999px;
   padding:.6rem 1.4rem;font-weight:600;font-size:1rem;min-height:44px}
 .btn-dark{background:var(--text);color:var(--bg);border-radius:999px;padding:.5rem 1.25rem;font-weight:500;min-height:40px}
+/* music */
+.music-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1rem}
+.music-btn{min-height:44px;padding:.6rem 1.25rem;font-size:1rem;font-weight:700}
+.music-btn.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 
 /* scramble */
 .scramble-wrap{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
@@ -117,6 +121,7 @@ ul.tips b{color:var(--text);font-weight:500}
 .case .plain-alg{font-size:1.25rem;font-weight:700;line-height:1.4;word-break:break-word;margin-top:.5rem}
 .case .letter-alg{font-size:.75rem;color:var(--dim);word-break:break-word;margin-top:.25rem}
 .tabs{display:flex;gap:.5rem;margin-top:1rem}
+.tabs .pill.big{white-space:nowrap;padding-left:.35rem;padding-right:.35rem}
 
 /* games */
 .quiz-diagram{width:11rem;margin:.5rem auto 0}
@@ -167,6 +172,65 @@ ul.tips b{color:var(--text);font-weight:500}
   @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 }
 
+/* camera recognition */
+.cam-note{font-size:.875rem;line-height:1.6;color:var(--dim)}
+.cam-note b{color:var(--text)}
+.cam-controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.cam-controls .pill{min-height:44px}
+.cam-error{margin-top:.75rem;background:var(--surface-alt);border:1px solid var(--warn);
+  border-radius:var(--radius);padding:.75rem 1rem;font-size:.9375rem;line-height:1.6}
+.cam-preview{position:relative;width:100%;max-width:28rem;margin:.75rem auto 0;
+  aspect-ratio:1/1;background:#101014;border-radius:var(--radius);overflow:hidden}
+.cam-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-preview video.mirror{transform:scaleX(-1)}
+.cam-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:.4rem;
+  align-items:center;justify-content:center;text-align:center;padding:1.5rem;
+  color:#c9c9d4;font-size:.9375rem;line-height:1.6}
+.cam-placeholder .big{font-size:2.5rem;line-height:1}
+.cam-frame{position:absolute;left:50%;top:50%;width:72%;aspect-ratio:1/1;
+  transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.95);
+  border-radius:10px;box-shadow:0 0 0 2px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.25);
+  pointer-events:none;
+  background:
+    linear-gradient(to right,transparent calc(33.333% - 1px),rgba(255,255,255,.75) calc(33.333% - 1px),rgba(255,255,255,.75) calc(33.333% + 1px),transparent calc(33.333% + 1px)),
+    linear-gradient(to right,transparent calc(66.666% - 1px),rgba(255,255,255,.75) calc(66.666% - 1px),rgba(255,255,255,.75) calc(66.666% + 1px),transparent calc(66.666% + 1px)),
+    linear-gradient(to bottom,transparent calc(33.333% - 1px),rgba(255,255,255,.75) calc(33.333% - 1px),rgba(255,255,255,.75) calc(33.333% + 1px),transparent calc(33.333% + 1px)),
+    linear-gradient(to bottom,transparent calc(66.666% - 1px),rgba(255,255,255,.75) calc(66.666% - 1px),rgba(255,255,255,.75) calc(66.666% + 1px),transparent calc(66.666% + 1px))}
+.cam-frame-hint{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);
+  max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(10,10,14,.72);color:#fff;border-radius:999px;
+  padding:.35rem .9rem;font-size:.875rem;font-weight:600;pointer-events:none}
+.cam-live{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin-top:.85rem}
+.cam-live-grid{display:grid;grid-template-columns:repeat(3,3.4rem);gap:4px}
+.cam-live-cell{width:3.4rem;height:3.4rem;border-radius:10px;display:flex;
+  align-items:center;justify-content:center;font-size:1rem;font-weight:700;
+  background:var(--surface-alt);color:var(--dim);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.cam-live-status{font-size:1rem;font-weight:700;text-align:center}
+.cam-live-status.done{color:var(--ready)}
+.cam-steps{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem}
+.cam-step{border:1px solid var(--border);background:var(--surface-alt);
+  border-radius:999px;padding:.35rem .8rem;font-size:.875rem;font-weight:600;color:var(--dim)}
+.cam-step.now{border-color:var(--accent);color:var(--accent)}
+.cam-step.done{border-color:var(--ready);color:var(--ready)}
+.cam-prompt{margin-top:.75rem;font-size:1.0625rem;font-weight:700;line-height:1.55}
+.cam-faces{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.75rem}
+@media(min-width:640px){.cam-faces{grid-template-columns:repeat(6,1fr)}}
+.cam-face{text-align:center}
+.cam-face-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;
+  width:100%;max-width:4.6rem;margin:0 auto}
+.cam-face-cell{aspect-ratio:1/1;border-radius:3px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.cam-face-cell.empty{background:var(--surface-alt)}
+.cam-face .cap{font-size:.8125rem;color:var(--dim);margin-top:.3rem;font-weight:600}
+.cam-verdict{margin-top:.85rem;border:1px solid var(--border);border-radius:var(--radius);
+  padding:.85rem 1rem;font-size:1rem;line-height:1.6;background:var(--surface-alt)}
+.cam-verdict.good{border-color:var(--ready);font-weight:700}
+.cam-challenge{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border);
+  text-align:center}
+.cam-timer{font-size:3.25rem;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.cam-challenge .cam-controls{justify-content:center}
+
 /* history + settings */
 .hist-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .manual{display:flex;align-items:flex-start;gap:.5rem;margin-top:.75rem}
@@ -196,6 +260,53 @@ input[type=text],input:not([type]){width:100%;background:var(--surface-alt);bord
 .show-more{width:100%;background:var(--surface-alt);border:1px solid var(--border);
   border-radius:12px;padding:.6rem;font-size:.875rem;font-weight:500;margin-top:.5rem;min-height:44px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* welcome interview */
+.welcome-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;
+  justify-content:center;padding:1rem;
+  padding-bottom:max(1rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  background:rgba(10,10,14,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.welcome-card{position:relative;width:100%;max-width:26rem;max-height:calc(100dvh - 2rem);
+  overflow-y:auto;background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:1.5rem 1.25rem 1.25rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:no-preference){
+  .welcome-card{animation:welcome-pop .28s ease-out}
+  @keyframes welcome-pop{from{opacity:0;transform:translateY(14px) scale(.97)}
+    to{opacity:1;transform:none}}
+}
+.welcome-stickers{display:flex;gap:4px;margin-bottom:1rem}
+.welcome-stickers i{flex:1;height:10px;border-radius:3px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.welcome-progress{display:flex;align-items:center;gap:.5rem;font-size:.8125rem;
+  font-weight:600;color:var(--dim)}
+.welcome-dots{display:flex;gap:5px;margin-left:auto}
+.welcome-dots i{width:8px;height:8px;border-radius:999px;background:var(--border)}
+.welcome-dots i.on{background:var(--accent)}
+.welcome-q{font-size:1.625rem;line-height:1.3;margin:.6rem 0 0;letter-spacing:-.01em}
+.welcome-q:focus{outline:none}
+.welcome-sub{margin-top:.4rem;font-size:.9375rem;line-height:1.6;color:var(--dim)}
+.welcome-options{display:grid;gap:.6rem;margin-top:1.1rem}
+.welcome-options.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.welcome-option{text-align:left;background:var(--surface-alt);
+  border:2px solid var(--border);border-radius:16px;padding:.8rem 1rem;min-height:56px;
+  transition:border-color .15s,background .15s}
+.welcome-option:hover{border-color:var(--accent)}
+.welcome-option:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.welcome-option .t{display:block;font-size:1.125rem;font-weight:700;line-height:1.3}
+.welcome-option .d{display:block;font-size:.8125rem;color:var(--dim);
+  line-height:1.45;margin-top:.15rem}
+.welcome-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1.15rem}
+.welcome-back{color:var(--dim);font-size:.9375rem;font-weight:500;padding:.4rem .6rem}
+.welcome-close{position:absolute;top:.6rem;right:.6rem;width:40px;height:40px;
+  border-radius:999px;font-size:1.125rem;color:var(--dim);background:var(--surface-alt)}
+.welcome-answer{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.welcome-answer span{background:var(--surface-alt);border:1px solid var(--border);
+  border-radius:999px;padding:.4rem .9rem;font-size:.9375rem;font-weight:600}
+.welcome-start{width:100%;margin-top:1.25rem;min-height:54px;font-size:1.125rem}
+.welcome-music{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;
+  margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border)}
+.welcome-music .small{flex:1 1 8rem}
 </style>
 </head>
 <body>
@@ -316,7 +427,10 @@ function rotateVec(v,u,q){
   var c = cross(u,v), sign = q>0 ? 1 : -1;
   return {x:s.x+sign*c.x, y:s.y+sign*c.y, z:s.z+sign*c.z};
 }
-function applyMove(stickers, move, size){
+/* 一步轉法的規格：繞哪個軸、哪一層跟著轉、轉幾下（quarters 有正負，
+   動畫照這個方向連續轉；轉兩下照白話字的方向，如「右2」照「右」的方向）。
+   邏輯轉法和動畫共用這份規格，保證動畫結束和瞬間轉法完全一致。 */
+function moveSpec(move, size){
   size = size || 3;
   var max = size - 1;
   var base = move.replace(/['2]$/,"");
@@ -334,12 +448,19 @@ function applyMove(stickers, move, size){
     inLayer = function(s){ return dot(s.pos,normal) >= max - 2; };
   } else {
     normal = NORMALS[base];
-    if (!normal) return stickers;
+    if (!normal) return null;
     inLayer = function(s){ return dot(s.pos,normal)===max; };
   }
+  var quarters = q === 2 ? ((base==="U"||base==="Uw") ? 2 : -2) : q;
+  return {normal:normal, inLayer:inLayer, q:q, quarters:quarters, base:base};
+}
+function applyMove(stickers, move, size){
+  var spec = moveSpec(move, size);
+  if (!spec) return stickers;
   return stickers.map(function(s){
-    if (!inLayer(s)) return s;
-    return {pos:rotateVec(s.pos,normal,q), normal:rotateVec(s.normal,normal,q),
+    if (!spec.inLayer(s)) return s;
+    return {pos:rotateVec(s.pos,spec.normal,spec.q),
+            normal:rotateVec(s.normal,spec.normal,spec.q),
             color:s.color, home:s.home};
   });
 }
@@ -653,11 +774,17 @@ function skeletonHtml(){
     '<button type="button" class="btn-accent" id="download-btn">下載這個檔案</button>' +
   '</div>' +
 
+  '<div class="music-bar">' + musicBtnHtml() +
+    '<span class="small dim">輕鬆 Lo-fi，適合慢慢轉</span>' +
+    '<button type="button" class="pill" id="welcome-redo">重做訪問</button>' +
+  '</div>' +
+
   '<nav aria-label="快速前往" class="row" style="padding-top:1rem">' +
     '<button type="button" class="pill" data-jump="timer">計時器</button>' +
     '<button type="button" class="pill" data-jump="f2l">F2L 公式</button>' +
     '<button type="button" class="pill" data-jump="oll-pll">OLL · PLL</button>' +
     '<button type="button" class="pill" data-jump="games">小遊戲</button>' +
+    '<button type="button" class="pill" data-jump="games" data-games-open="camera">📷 視訊辨識</button>' +
   '</nav>' +
 
   '<section id="timer" aria-label="打亂公式" style="padding-top:1rem">' +
@@ -700,7 +827,8 @@ function skeletonHtml(){
   '<section id="oll-pll" aria-label="CFOP 十字 OLL PLL 公式" class="mt2"></section>' +
   '<section id="games" aria-label="魔方小遊戲" class="mt2"></section>' +
   '<section aria-label="成績紀錄" class="card mt" id="history-card"></section>' +
-  '<section aria-label="目標設定" class="card mt" id="settings-card"></section>';
+  '<section aria-label="目標設定" class="card mt" id="settings-card"></section>' +
+  '<div id="welcome-slot"></div>';
 }
 
 /* ================= 計時器 ================= */
@@ -1901,6 +2029,169 @@ function parsePlainMoves(text){
   return {moves:moves, bad:null};
 }
 
+/* ---- 轉層動畫 ----
+   真的把那一層繞軸連續轉過去：每張貼紙是 3D 小方格，投影回跟靜態圖
+   完全相同的位置（頂/前/右三面），所以動畫開始和結束都不會跳位。
+   轉到一半貼紙會繞過角落、變窄、明暗跟著朝向變，縫隙露出深色塑膠，
+   看得出是那一層在轉。邏輯狀態在輸入當下就先算好（步數、計時、還原
+   判定跟以前一樣），畫面一步一步排隊播；播的時候再輸入就排在後面。 */
+function rotateAround(v, u, angle){
+  var c = Math.cos(angle), sn = Math.sin(angle);
+  var d = dot(u, v) * (1 - c), cr = cross(u, v);
+  return {x:v.x*c + cr.x*sn + u.x*d,
+          y:v.y*c + cr.y*sn + u.y*d,
+          z:v.z*c + cr.z*sn + u.z*d};
+}
+function project3(pt, size){
+  var cell = 40 / size;
+  return [50 + cell * (pt.x - pt.z), 54 + (cell/2) * (pt.x + pt.z) - cell * pt.y];
+}
+var FACE_RGB = {};
+Object.keys(FACE_COLORS).forEach(function(f){
+  var hex = FACE_COLORS[f];
+  FACE_RGB[f] = [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16),
+                 parseInt(hex.slice(5,7),16)];
+});
+function shadeFace(face, factor){
+  var rgb = FACE_RGB[face];
+  return "rgb(" + rgb.map(function(v){
+    return Math.max(0, Math.min(255, Math.round(v * factor)));
+  }).join(",") + ")";
+}
+function easeOutSnap(t){
+  /* ease-out 加一點點過衝再定住，像真的方塊卡進定位（約 2.4 度） */
+  var s = 0.85, u = t - 1;
+  return 1 + (s + 1) * u * u * u + s * u * u;
+}
+function easeInOutCubic(t){
+  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+}
+/* 一步動畫要用的資料：每張貼紙的中心、朝向、切線方向，是否在轉的那一層 */
+function vcubeAnimStepData(move, from, to, size){
+  var spec = moveSpec(move, size);
+  var items = from.map(function(st, i){
+    var n = st.normal;
+    var arb = Math.abs(n.y) < 0.9 ? {x:0,y:1,z:0} : {x:1,y:0,z:0};
+    var t1 = cross(n, arb), t2 = cross(n, t1);
+    return {
+      color: st.color,
+      center: {x:st.pos.x/2 + n.x*0.5, y:st.pos.y/2 + n.y*0.5,
+               z:st.pos.z/2 + n.z*0.5},
+      normal: {x:n.x, y:n.y, z:n.z}, t1:t1, t2:t2,
+      inLayer: spec ? spec.inLayer(st) : false
+    };
+  });
+  return {spec:spec, quarters: spec ? spec.quarters : 0, items:items,
+          hasLayer: items.some(function(it){ return it.inLayer; }),
+          allLayer: items.every(function(it){ return it.inLayer; })};
+}
+/* 後方「左」「後」小條和面名標籤：轉動時淡出，停下來再淡入 */
+function vcubeOverlaySvg(step, opacity){
+  if (opacity <= 0.01) return "";
+  var size = step.size;
+  var net = netOf(step.rawT > 0.5 ? step.to : step.from, size);
+  var cell = 40/size, half = 20/size;
+  function strip(face, start, stepv, offset){
+    var out = "";
+    for (var i=0;i<size;i++){
+      var x = start[0] + i*stepv[0], y = start[1] + i*stepv[1];
+      var pts = [[x,y],[x+stepv[0],y+stepv[1]],
+                 [x+stepv[0]+offset[0],y+stepv[1]+offset[1]],
+                 [x+offset[0],y+offset[1]]];
+      out += '<polygon points="' +
+        pts.map(function(q){ return q[0].toFixed(1)+","+q[1].toFixed(1); }).join(" ") +
+        '" fill="' + FACE_COLORS[net[face][(size-1)-i]] +
+        '" stroke="rgba(0,0,0,0.4)" stroke-width="0.8" stroke-linejoin="round"/>';
+    }
+    return out;
+  }
+  return '<g opacity="' + opacity.toFixed(2) + '" pointer-events="none">' +
+    strip("L",[10,34],[cell,-half],[-2.5,-5]) +
+    strip("B",[50,14],[cell,half],[2.5,-5]) + "</g>";
+}
+function vcubeLabelSvg(opacity){
+  if (opacity <= 0.01) return "";
+  return '<g opacity="' + opacity.toFixed(2) + '" pointer-events="none">' +
+    '<text x="13" y="13" font-size="7" fill="var(--dim)">左</text>' +
+    '<text x="83" y="13" font-size="7" fill="var(--dim)">後</text>' +
+    '<text x="50" y="36.5" font-size="7" font-weight="700" text-anchor="middle" fill="#17171c">頂</text>' +
+    '<text x="30" y="66.5" font-size="7" font-weight="700" text-anchor="middle" fill="#ffffff">前</text>' +
+    '<text x="70" y="66.5" font-size="7" font-weight="700" text-anchor="middle" fill="#ffffff">右</text>' +
+    "</g>";
+}
+function vcubeAnimSvg(step, easedT, rawT, stripOpacity){
+  var size = step.size, data = step.data;
+  var angle = data.quarters * (Math.PI/2) * easedT;
+  var axis = data.spec ? data.spec.normal : {x:0,y:1,z:0};
+  var lift = Math.sin(Math.PI * Math.max(0, Math.min(1, rawT)));
+  var halfSize = 0.5 - 0.035 * lift; /* 轉到一半貼紙間露出塑膠縫 */
+  var strokeW = size >= 5 ? "0.6" : size === 4 ? "0.75" : "0.9";
+  var drawn = [];
+  data.items.forEach(function(it){
+    var center = it.center, normal = it.normal, t1 = it.t1, t2 = it.t2;
+    if (it.inLayer && angle !== 0){
+      center = rotateAround(center, axis, angle);
+      normal = rotateAround(normal, axis, angle);
+      t1 = rotateAround(t1, axis, angle);
+      t2 = rotateAround(t2, axis, angle);
+    }
+    var facing = normal.x + normal.y + normal.z; /* 朝向看的人的程度 */
+    if (facing <= 0.001) return;
+    var corners = [[1,1],[1,-1],[-1,-1],[-1,1]].map(function(sg){
+      return project3({
+        x:center.x + halfSize*(sg[0]*t1.x + sg[1]*t2.x),
+        y:center.y + halfSize*(sg[0]*t1.y + sg[1]*t2.y),
+        z:center.z + halfSize*(sg[0]*t1.z + sg[1]*t2.z)
+      }, size);
+    });
+    var shade = 1 + 0.14 * (facing/1.732 - 0.577) * lift;
+    /* 拖曳定位：用貼紙當下的朝向和位置推算它在哪一面哪一格，
+       動畫播到一半抓方塊也接得住 */
+    var attrs = "";
+    var faceNow = normal.y >= normal.x && normal.y >= normal.z ? "U"
+      : normal.x >= normal.z ? "R" : "F";
+    if (normal[faceNow === "U" ? "y" : faceNow === "R" ? "x" : "z"] > 0.3){
+      var lim = (size - 1) / 2;
+      function clampIdx(v){
+        return Math.max(0, Math.min(size - 1, Math.round(v)));
+      }
+      var rowNow = faceNow === "U" ? clampIdx(center.z + lim)
+                                   : clampIdx(lim - center.y);
+      var colNow = faceNow === "R" ? clampIdx(lim - center.z)
+                                   : clampIdx(center.x + lim);
+      attrs = ' data-face="' + faceNow + '" data-row="' + rowNow +
+              '" data-col="' + colNow + '"';
+    }
+    drawn.push({
+      depth: center.x + center.y + center.z,
+      html: '<polygon points="' +
+        corners.map(function(q){ return q[0].toFixed(2)+","+q[1].toFixed(2); }).join(" ") +
+        '" fill="' + shadeFace(it.color, shade) +
+        '" stroke="rgba(0,0,0,0.4)" stroke-width="' + strokeW +
+        '" stroke-linejoin="round"' + attrs + "/>"
+    });
+  });
+  drawn.sort(function(a,b){ return a.depth - b.depth; });
+  return '<svg viewBox="0 0 100 98" aria-hidden="true">' +
+    vcubeOverlaySvg(step, stripOpacity) +
+    /* 深色塑膠底：轉層時縫隙露出它；整顆轉沒有縫隙就不用畫 */
+    (data.allLayer ? "" :
+      '<polygon points="50,14 90,34 90,74 50,94 10,74 10,34" fill="#26262e" ' +
+      'stroke="rgba(0,0,0,0.35)" stroke-width="0.8" stroke-linejoin="round"/>') +
+    drawn.map(function(d){ return d.html; }).join("") +
+    vcubeLabelSvg(stripOpacity) +
+    "</svg>";
+}
+function vcubeStatusText(status, fromScramble){
+  return status === "solved"
+      ? "按「打亂」開始挑戰，或直接在方塊上輕輕滑自由轉。"
+    : status === "scrambled" ? "打亂好了！開始轉的第一下就會開始計時。"
+    : status === "playing"
+      ? (fromScramble ? "加油，把每一面都變回同一種顏色！"
+                      : "自由轉中，轉回每一面都同色就成功。")
+    : "";
+}
+
 var vcube = {
   size: store.vcubeSize,
   stickers: solvedStickers(store.vcubeSize),
@@ -1908,8 +2199,14 @@ var vcube = {
   moves: 0, history: [], scrambleText: "",
   elapsedMs: 0, clockRunning: false, fromScramble: false,
   finalResult: null, drag: null,
-  typeText: "", typeError: ""
+  typeText: "", typeError: "",
+  /* 動畫佇列：邏輯狀態（stickers/moves/history）輸入當下就更新，
+     畫面照 queue 一步一步播；visual* 是畫面目前播到的狀態 */
+  queue: [], anim: null, rafId: null, stripOpacity: 1,
+  visualStickers: null, visualMoves: 0, visualStatusText: ""
 };
+vcube.visualStickers = vcube.stickers;
+vcube.visualStatusText = vcubeStatusText(vcube.status, vcube.fromScramble);
 function vcubeBestMs(){
   var solves = store.gameRecords.filter(function(r){
     return r.scope === "virtual" && r.mode === "solve" &&
@@ -1922,7 +2219,10 @@ function vcubeResetClock(){
   vcube.elapsedMs = 0;
   vcube.clockRunning = false;
 }
-function vcubeDoMove(move, isUndo, skipRender){
+/* 輸入一步：邏輯狀態馬上更新（跟以前瞬間轉法一模一樣），
+   畫面把這一步排進動畫佇列依序播，播的時候再輸入也不會漏步。 */
+function vcubeDoMove(move, isUndo){
+  var from = vcube.stickers;
   var current = vcube.status;
   var nextMoves = vcube.moves + (isUndo ? -1 : 1);
   if (current === "solved" || current === "celebrated"){
@@ -1956,7 +2256,137 @@ function vcubeDoMove(move, isUndo, skipRender){
                   size:vcube.size});
     }
   }
-  if (!skipRender) renderGames();
+  vcube.queue.push({
+    move: move, from: from, to: vcube.stickers, size: vcube.size,
+    movesAfter: vcube.moves,
+    statusTextAfter: vcubeStatusText(vcube.status, vcube.fromScramble),
+    data: vcubeAnimStepData(move, from, vcube.stickers, vcube.size),
+    rawT: 0, easedT: 0, start: null, duration: 0, ease: easeOutSnap
+  });
+  vcubeSyncChrome();
+  vcubePumpQueue();
+}
+/* 動畫播的時候不重建整個畫面，只更新馬上要變的按鈕/文字，
+   步數、狀態、小展開圖等每一步播完再跟上 */
+function vcubeSyncChrome(){
+  var undoBtn = $("vcube-undo");
+  if (undoBtn){
+    undoBtn.disabled = vcube.history.length === 0 ||
+      vcube.status === "celebrated";
+  }
+  var scrEl = $("vcube-scramble-text");
+  if (scrEl){
+    var show = !!vcube.scrambleText && vcube.status !== "celebrated";
+    scrEl.style.display = show ? "" : "none";
+    if (show) scrEl.textContent = "打亂：" + vcube.scrambleText;
+  }
+}
+function vcubeFinishStep(step){
+  vcube.visualStickers = step.to;
+  vcube.visualMoves = step.movesAfter;
+  vcube.visualStatusText = step.statusTextAfter;
+  var movesEl = $("vcube-moves");
+  if (movesEl) movesEl.textContent = step.movesAfter + " 步";
+  var statusEl = $("vcube-status");
+  if (statusEl){
+    statusEl.textContent = step.statusTextAfter;
+    statusEl.style.display = step.statusTextAfter ? "" : "none";
+  }
+  var netEl = $("vcube-net");
+  if (netEl){
+    netEl.innerHTML = netHtml(netOf(step.to, step.size), FACE_COLORS,
+      {2:16, 3:13, 4:10, 5:8}[step.size], step.size);
+  }
+}
+function vcubePumpQueue(){
+  var finishedAny = false;
+  while (!vcube.anim && vcube.queue.length){
+    var step = vcube.queue.shift();
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var pending = vcube.queue.length;
+    /* 一步約 230ms（轉兩下 360ms 連續轉 180 度）；排隊排很長就加快，
+       打一長串不用等太久，但還是一步一步看得清楚 */
+    var base = Math.abs(step.data.quarters) === 2 ? 360 : 230;
+    step.duration = (reduced || !step.data.hasLayer) ? 0
+      : pending >= 16 ? 80 : pending >= 8 ? 120 : pending >= 4 ? 165 : base;
+    step.ease = pending > 0 ? easeInOutCubic : easeOutSnap;
+    if (step.duration === 0){
+      vcubeFinishStep(step);
+      finishedAny = true;
+      continue;
+    }
+    vcube.anim = step;
+    vcube.rafId = requestAnimationFrame(vcubeAnimFrame);
+  }
+  if (finishedAny && !vcube.anim && !vcube.queue.length) vcubeDrainRender();
+}
+function vcubeAnimFrame(now){
+  var step = vcube.anim;
+  if (!step) return;
+  if (step.start === null) step.start = now;
+  var raw = Math.min(1, (now - step.start) / step.duration);
+  step.rawT = raw;
+  step.easedT = step.ease(raw);
+  /* 小條和標籤：轉動時淡出，最後一步快播完才淡回來 */
+  var target = (vcube.queue.length === 0 && raw > 0.7) ? 1 : 0;
+  vcube.stripOpacity += (target - vcube.stripOpacity) * 0.35;
+  if (Math.abs(target - vcube.stripOpacity) < 0.02) vcube.stripOpacity = target;
+  var pad = $("vcube-pad");
+  if (pad) pad.innerHTML = vcubeAnimSvg(step, step.easedT, raw, vcube.stripOpacity);
+  if (raw < 1){
+    vcube.rafId = requestAnimationFrame(vcubeAnimFrame);
+    return;
+  }
+  vcube.anim = null;
+  vcube.rafId = null;
+  /* 後面還有排隊的下一步就維持淡出，不要讓標籤在每步之間閃現 */
+  if (!vcube.queue.length) vcube.stripOpacity = 1;
+  vcubeFinishStep(step);
+  if (vcube.queue.length) vcubePumpQueue();
+  else vcubeDrainRender();
+}
+/* 全部播完才重建畫面（慶祝橫幅、最快紀錄等在這時出現），
+   如果使用者正在打字框打下一串，保留焦點和游標位置 */
+function vcubeDrainRender(){
+  if (gamesTab !== "cube") return;
+  var gamesEl = $("games"), active = document.activeElement, restore = null;
+  if (gamesEl && active && gamesEl.contains(active)){
+    if (active.id){
+      restore = {id: active.id};
+      try {
+        restore.selStart = active.selectionStart;
+        restore.selEnd = active.selectionEnd;
+      } catch (e) {}
+    } else if (active.getAttribute("data-vmove")){
+      restore = {attr:"data-vmove", value:active.getAttribute("data-vmove")};
+    } else if (active.getAttribute("data-view")){
+      restore = {attr:"data-view", value:active.getAttribute("data-view")};
+    } else if (active.getAttribute("data-vcube-size")){
+      restore = {attr:"data-vcube-size",
+                 value:active.getAttribute("data-vcube-size")};
+    }
+  }
+  renderGames();
+  if (!restore) return;
+  var el = restore.id ? $(restore.id)
+    : gamesEl.querySelector("[" + restore.attr + '="' + restore.value + '"]');
+  if (!el) return;
+  el.focus();
+  if (restore.selStart != null && el.setSelectionRange){
+    try { el.setSelectionRange(restore.selStart, restore.selEnd); } catch (e) {}
+  }
+}
+/* 打亂/還原/換大小/切分頁：取消還沒播完的動畫，畫面直接對齊邏輯狀態 */
+function vcubeCancelAnim(){
+  vcube.queue = [];
+  vcube.anim = null;
+  if (vcube.rafId) cancelAnimationFrame(vcube.rafId);
+  vcube.rafId = null;
+  vcube.stripOpacity = 1;
+  vcube.visualStickers = vcube.stickers;
+  vcube.visualMoves = vcube.moves;
+  vcube.visualStatusText = vcubeStatusText(vcube.status, vcube.fromScramble);
 }
 function vcubeScramble(){
   var text = generateScrambleFor(vcube.size);
@@ -1968,6 +2398,7 @@ function vcubeScramble(){
   vcube.finalResult = null;
   vcube.fromScramble = true;
   vcube.status = "scrambled";
+  vcubeCancelAnim();
   renderGames();
 }
 function vcubeReset(){
@@ -1979,6 +2410,7 @@ function vcubeReset(){
   vcube.finalResult = null;
   vcube.fromScramble = false;
   vcube.status = "solved";
+  vcubeCancelAnim();
   renderGames();
 }
 function setVcubeSize(size){
@@ -2016,14 +2448,20 @@ function vcubeTypeSubmit(){
   }
   vcube.typeText = "";
   vcube.typeError = "";
-  parsed.moves.forEach(function(move){ vcubeDoMove(move, false, true); });
-  renderGames();
-  focusTypeInput();
-  /* 按 Enter 送出時，輸入法可能把剛選的字再送進新輸入框，下一瞬間再清一次 */
+  var errEl = $("vcube-type-error");
+  if (errEl) errEl.remove();
+  /* 一步一步排進動畫佇列依序轉；輸入框不重建，可以馬上打下一串 */
+  parsed.moves.forEach(function(move){ vcubeDoMove(move, false); });
+  var el2 = $("vcube-type-input");
+  if (el2){
+    el2.value = "";
+    if (document.activeElement !== el2) focusTypeInput();
+  }
+  /* 按 Enter 送出時，輸入法可能把剛選的字再送進輸入框，下一瞬間再清一次 */
   setTimeout(function(){
     vcube.typeText = "";
     var el = $("vcube-type-input");
-    if (el) el.value = "";
+    if (el && document.activeElement === el) el.value = "";
   }, 0);
 }
 setInterval(function(){
@@ -2035,10 +2473,14 @@ setInterval(function(){
 
 function vcubeHtml(){
   var size = vcube.size;
-  var net = netOf(vcube.stickers, size);
+  /* 畫面顯示播到的狀態；動畫還在播時邏輯狀態可能已經先走一步 */
+  var net = netOf(vcube.visualStickers, size);
   var best = vcubeBestMs();
   var strokeW = size >= 5 ? "0.6" : size === 4 ? "0.75" : "0.9";
-  var svg = isoSvg(function(face, i, isStrip){
+  var svg = vcube.anim
+    ? vcubeAnimSvg(vcube.anim, vcube.anim.easedT, vcube.anim.rawT,
+                   vcube.stripOpacity)
+    : isoSvg(function(face, i, isStrip){
     var attrs = 'fill="' + FACE_COLORS[net[face][i]] +
       '" stroke="rgba(0,0,0,0.4)" stroke-width="' + strokeW +
       '" stroke-linejoin="round"';
@@ -2046,16 +2488,10 @@ function vcubeHtml(){
       attrs += ' data-face="' + face + '" data-row="' + Math.floor(i/size) +
                '" data-col="' + (i%size) + '"';
     }
-    return attrs;
-  }, "#17171c", size);
+      return attrs;
+    }, "#17171c", size);
 
-  var statusText = vcube.status === "solved"
-      ? "按「打亂」開始挑戰，或直接在方塊上輕輕滑自由轉。"
-    : vcube.status === "scrambled" ? "打亂好了！開始轉的第一下就會開始計時。"
-    : vcube.status === "playing"
-      ? (vcube.fromScramble ? "加油，把每一面都變回同一種顏色！"
-                            : "自由轉中，轉回每一面都同色就成功。")
-    : "";
+  var statusText = vcube.visualStatusText;
 
   var sizeChips = CUBE_SIZES.map(function(n){
     return '<button type="button" class="pill alt' + (size === n ? " on" : "") +
@@ -2076,22 +2512,27 @@ function vcubeHtml(){
       '<button type="button" class="pill alt" id="vcube-undo"' +
         ((vcube.history.length === 0 || vcube.status === "celebrated") ? " disabled" : "") +
         ">復原一步</button>" +
+      musicBtnHtml() +
       '<span class="mono" id="vcube-time" style="margin-left:auto;font-size:1.5rem;font-weight:700">' +
         formatTime(vcube.elapsedMs) + "</span>" +
-      '<span class="small dim">' + vcube.moves + " 步</span>" +
+      '<span class="small dim" id="vcube-moves">' + vcube.visualMoves +
+        " 步</span>" +
     "</div>" +
     (best !== null
       ? '<p class="small dim" style="margin-top:.35rem">' + size + "×" + size +
         ' 最快還原紀錄：' +
         '<span class="mono">' + formatTime(best) + "</span> 秒</p>" : "") +
-    (vcube.scrambleText && vcube.status !== "celebrated"
-      ? '<p class="mono dim" style="margin-top:.35rem;font-size:.75rem;word-break:break-word">打亂：' +
-        esc(vcube.scrambleText) + "</p>" : "") +
-    (statusText
-      ? '<p class="small dim" style="margin-top:.35rem" role="status">' +
-        esc(statusText) + "</p>" : "");
+    '<p class="mono dim" id="vcube-scramble-text" style="margin-top:.35rem;' +
+      'font-size:.75rem;word-break:break-word' +
+      (vcube.scrambleText && vcube.status !== "celebrated"
+        ? "" : ";display:none") + '">打亂：' + esc(vcube.scrambleText) + "</p>" +
+    '<p class="small dim" id="vcube-status" style="margin-top:.35rem' +
+      (statusText ? "" : ";display:none") + '" role="status">' +
+      esc(statusText) + "</p>";
 
-  if (vcube.status === "celebrated" && vcube.finalResult){
+  /* 慶祝等最後一步播完才出現 */
+  if (vcube.status === "celebrated" && vcube.finalResult &&
+      !vcube.anim && vcube.queue.length === 0){
     html += '<div class="celebrate" role="status">' +
       '<p style="font-size:1.5rem" aria-hidden="true"><span class="bounce">🎉 🧩 🎉</span></p>' +
       '<p style="margin-top:.25rem;font-size:1.125rem;font-weight:700">還原成功！' +
@@ -2105,7 +2546,7 @@ function vcubeHtml(){
   }
 
   html += '<div class="vcube-wrap">' +
-      '<p class="vcube-hint">在方塊上往想轉的方向輕輕滑一下，那一排就會轉；' +
+      '<p class="vcube-hint">在方塊上往想轉的方向輕輕滑一下，那一排就會真的轉過去；' +
         "想看另一面，點方塊下面的往左看／往右看。</p>" +
       '<div class="vcube" id="vcube-pad" role="application" ' +
         'aria-label="虛擬魔方：在方塊上輕輕滑動轉動，或用下方按鈕">' + svg + "</div>" +
@@ -2130,7 +2571,9 @@ function vcubeHtml(){
       '<p class="type-hint">用鍵盤打白話字轉方塊：「右」頂層往右、「上」右邊往上、' +
         "「拉」前面往右。打一串按 Enter 就依序轉，也可以連打「右上拉下」；" +
         "轉兩下加 2，如「上2」。「左上」是一步，想分開轉打「左 上」。</p>" +
-      netHtml(net, FACE_COLORS, {2:16, 3:13, 4:10, 5:8}[size], size) +
+      '<div id="vcube-net">' +
+        netHtml(net, FACE_COLORS, {2:16, 3:13, 4:10, 5:8}[size], size) +
+      "</div>" +
     "</div>";
 
   html += '<div style="margin-top:.75rem">' + buttonGroupsFor(size).map(function(group){
@@ -2151,10 +2594,10 @@ function vcubeHtml(){
 /* ================= 小遊戲區 ================= */
 var gamesTab = "quiz";
 function renderGames(){
-  var tabs = [["quiz","辨認挑戰"],["cube","虛擬魔方"]];
+  var tabs = [["quiz","辨認挑戰"],["cube","虛擬魔方"],["camera","📷 視訊辨識"]];
   $("games").innerHTML =
     "<h2>魔方小遊戲</h2>" +
-    '<p class="lead" style="margin-top:.25rem">練公式也可以玩遊戲：看圖猜公式拚分數，或在畫面上轉一顆虛擬魔方。</p>' +
+    '<p class="lead" style="margin-top:.25rem">練公式也可以玩遊戲：看圖猜公式拚分數、在畫面上轉虛擬魔方，或用鏡頭辨識你手上的真方塊。</p>' +
     '<div class="tabs" role="tablist" aria-label="小遊戲分頁">' +
       tabs.map(function(t){
         return '<button type="button" role="tab" class="pill big' +
@@ -2163,12 +2606,16 @@ function renderGames(){
       }).join("") +
     "</div>" +
     '<div class="card" style="margin-top:.75rem" id="games-body">' +
-      (gamesTab === "quiz" ? quizHtml() : vcubeHtml()) +
+      (gamesTab === "quiz" ? quizHtml()
+        : gamesTab === "cube" ? vcubeHtml() : camHtml()) +
     "</div>";
 
   $("games").querySelectorAll("[data-games-tab]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      gamesTab = btn.getAttribute("data-games-tab");
+      var tab = btn.getAttribute("data-games-tab");
+      if (tab !== "cube") vcubeCancelAnim();
+      if (tab !== "camera") stopCamera();
+      gamesTab = tab;
       renderGames();
     });
   });
@@ -2207,7 +2654,7 @@ function renderGames(){
         if (option) quizChoose(option);
       });
     });
-  } else {
+  } else if (gamesTab === "cube") {
     $("games").querySelectorAll("[data-vcube-size]").forEach(function(btn){
       btn.addEventListener("click", function(){
         setVcubeSize(Number(btn.getAttribute("data-vcube-size")));
@@ -2275,13 +2722,985 @@ function renderGames(){
       if (dx * drag.dirX + dy * drag.dirY < 42) return;
       drag.x = ev.clientX; drag.y = ev.clientY;
       vcubeDoMove(drag.move, false);
-      /* renderGames 重建了 DOM，拖曳狀態存在 vcube.drag 裡繼續用 */
+      /* 這一步排進動畫佇列；拖曳狀態存在 vcube.drag 裡繼續用，
+         播完重建 DOM 後新的方塊一樣接得到 pointermove */
     });
     function endDrag(){ vcube.drag = null; }
     padEl.addEventListener("pointerup", endDrag);
     padEl.addEventListener("pointercancel", endDrag);
     padEl.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+  } else {
+    bindCamera();
   }
+}
+
+
+/* ================= 小遊戲：視訊辨識（實驗版，3×3） =================
+   用鏡頭看真方塊：預覽中央的正方形框對齊一面，即時取九格中央的像素
+   中位數，用 HSV 分成白黃紅橙綠藍六色；依序記錄六面後判斷是否還原。
+   影像只在這台裝置上辨識，不上傳、不儲存。這是之後對戰判定的基礎。 */
+var CAM_FACE_NAMES = ["頂","右","前","底","左","後"];
+var CAM_COLORS = {
+  W:{name:"白", hex:"#f8f8f8", fg:"#333333"},
+  Y:{name:"黃", hex:"#ffd500", fg:"#333333"},
+  R:{name:"紅", hex:"#e3352b", fg:"#ffffff"},
+  O:{name:"橙", hex:"#ff7a1a", fg:"#ffffff"},
+  G:{name:"綠", hex:"#00a651", fg:"#ffffff"},
+  B:{name:"藍", hex:"#0051ba", fg:"#ffffff"}
+};
+var CAM_OVERLAY = 0.72; /* 對齊框邊長 = 預覽短邊的 72%，CSS 的 .cam-frame 要一致 */
+var cam = {
+  stream:null, opening:false, facing:"environment", mirrored:false,
+  error:"", notice:"",
+  liveCells:null,           /* 即時辨識的九格顏色代碼（W/Y/R/O/G/B 或 null） */
+  faces:[null,null,null,null,null,null],
+  skipped:[false,false,false,false,false,false],
+  faceIndex:0,              /* 現在要拍第幾面；6 = 六面都處理完了 */
+  raf:0, canvas:null,
+  challenge:{running:false, finished:false, startAt:0, elapsedMs:0},
+  timerInterval:0
+};
+
+function rgbToHsv(r,g,b){
+  var max = Math.max(r,g,b), min = Math.min(r,g,b), d = max - min, h = 0;
+  if (d !== 0){
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  return {h:h, s:max === 0 ? 0 : d / max, v:max / 255};
+}
+/* HSV 分類。白/黃靠飽和度分：白色飽和度低，黃色再淡飽和度也明顯較高；
+   紅/橙靠色相分：紅色相接近 0 度，橙色約 25~35 度，分界取 14 度；
+   橙/黃分界 42 度（黃約 50~60 度）。太暗回傳 null，不亂猜。 */
+function classifyCamColor(r,g,b){
+  var hsv = rgbToHsv(r,g,b), h = hsv.h, s = hsv.s, v = hsv.v;
+  if (v < 0.10) return null;
+  if (s <= 0.22) return "W";
+  if (h < 14 || h >= 342) return "R";
+  if (h < 42) return "O";
+  if (h < 80) return "Y";
+  if (h < 168) return "G";
+  if (h < 262) return "B";
+  return h > 305 ? "R" : "B";
+}
+/* 六面還原判定：六面都記錄、每面九格同色、六個中心色互不相同才算還原。 */
+function camVerdict(faces){
+  var missing = [], badFaces = [], centers = [], duplicateCenters = false;
+  faces.forEach(function(face, i){
+    if (!face || face.length !== 9){ missing.push(i); return; }
+    if (face.some(function(c){ return !c || c !== face[0]; })) badFaces.push(i);
+    if (centers.indexOf(face[4]) >= 0) duplicateCenters = true;
+    centers.push(face[4]);
+  });
+  var complete = missing.length === 0;
+  return {
+    complete:complete,
+    solved:complete && badFaces.length === 0 && !duplicateCenters,
+    missing:missing, badFaces:badFaces, duplicateCenters:duplicateCenters
+  };
+}
+/* 預覽用 object-fit:cover，算出對齊框在原始影像裡的正方形範圍。 */
+function camSourceSquare(videoW, videoH, wrapW, wrapH){
+  var scale = Math.max(wrapW / videoW, wrapH / videoH);
+  var offsetX = (wrapW - videoW * scale) / 2;
+  var offsetY = (wrapH - videoH * scale) / 2;
+  var side = Math.min(wrapW, wrapH) * CAM_OVERLAY;
+  return {
+    x:((wrapW - side) / 2 - offsetX) / scale,
+    y:((wrapH - side) / 2 - offsetY) / scale,
+    size:side / scale
+  };
+}
+window.__cubeZeroCam = {classify:classifyCamColor, verdict:camVerdict,
+                        sourceSquare:camSourceSquare, state:cam};
+
+function camHtml(){
+  var liveCells = "";
+  for (var i = 0; i < 9; i++){
+    liveCells += '<div class="cam-live-cell" data-cam-cell="' + i + '">?</div>';
+  }
+  return '' +
+  '<h3 style="font-size:1.125rem">📷 視訊辨識（實驗版）</h3>' +
+  '<p class="cam-note" style="margin-top:.35rem">用鏡頭看你手上的 <b>3×3 真方塊</b>：' +
+    '把一面對齊框框，遊戲會即時辨識九格顏色；依序拍完六面，就能判斷有沒有還原。' +
+    '<b>影像只在這台裝置上辨識，不會上傳。</b>光線越亮、方塊越填滿框框，辨識越準。</p>' +
+  '<div class="cam-controls">' +
+    '<button type="button" class="btn-accent" id="cam-open">開啟鏡頭</button>' +
+    '<button type="button" class="pill" id="cam-close">關閉鏡頭</button>' +
+    '<button type="button" class="pill" id="cam-switch"></button>' +
+    '<span class="small dim" id="cam-facing" style="align-self:center"></span>' +
+  '</div>' +
+  '<div id="cam-error-slot"></div>' +
+  '<div class="cam-preview" id="cam-preview">' +
+    '<video id="cam-video" playsinline muted aria-label="鏡頭預覽"></video>' +
+    '<div class="cam-placeholder" id="cam-placeholder">' +
+      '<span class="big" aria-hidden="true">📷</span>' +
+      '<span>按「開啟鏡頭」，再把方塊一面對齊框框</span>' +
+    '</div>' +
+    '<div class="cam-frame" id="cam-frame" style="display:none"></div>' +
+    '<div class="cam-frame-hint" id="cam-frame-hint" style="display:none">' +
+      '把方塊一面對齊框框，填滿九格</div>' +
+  '</div>' +
+  '<div class="cam-live">' +
+    '<div class="cam-live-grid" id="cam-live-grid" role="img" ' +
+      'aria-label="即時辨識到的九格顏色">' + liveCells + '</div>' +
+    '<p class="cam-live-status" id="cam-live-status"></p>' +
+  '</div>' +
+  '<div class="cam-steps" id="cam-steps"></div>' +
+  '<p class="cam-prompt" id="cam-prompt"></p>' +
+  '<div class="cam-controls">' +
+    '<button type="button" class="btn-accent" id="cam-record">記錄這一面</button>' +
+    '<button type="button" class="pill" id="cam-skip">跳過這一面</button>' +
+    '<button type="button" class="pill" id="cam-redo">重拍上一面</button>' +
+    '<button type="button" class="pill" id="cam-clear">重新檢查</button>' +
+  '</div>' +
+  '<div class="cam-faces" id="cam-faces"></div>' +
+  '<div id="cam-verdict-slot"></div>' +
+  '<div class="cam-challenge">' +
+    '<h3 style="font-size:1.125rem">⏱ 計時挑戰（單人對戰雛形）</h3>' +
+    '<p class="cam-note" style="margin-top:.35rem">先開鏡頭、把方塊打亂，再按開始計時。' +
+      '轉完後依序給鏡頭看六面，全部通過就自動停表；' +
+      '<b>檢查六面的時間也算在內喔！</b></p>' +
+    '<div class="cam-timer mono" id="cam-timer">0.00</div>' +
+    '<p class="cam-note" id="cam-challenge-note" role="status"></p>' +
+    '<div class="cam-controls">' +
+      '<button type="button" class="btn-accent" id="cam-challenge-btn"></button>' +
+    '</div>' +
+  '</div>';
+}
+
+function bindCamera(){
+  $("cam-open").addEventListener("click", openCamera);
+  $("cam-close").addEventListener("click", function(){ stopCamera(); });
+  $("cam-switch").addEventListener("click", switchCamera);
+  $("cam-record").addEventListener("click", recordCamFace);
+  $("cam-skip").addEventListener("click", skipCamFace);
+  $("cam-redo").addEventListener("click", redoCamFace);
+  $("cam-clear").addEventListener("click", clearCamCheck);
+  $("cam-challenge-btn").addEventListener("click", function(){
+    if (cam.challenge.running) stopCamChallenge(false);
+    else startCamChallenge();
+  });
+  if (cam.stream) attachCamStream();
+  renderCamError();
+  updateCamPreview();
+  updateCamLive();
+  renderCamFaces();
+  updateCamChallengeUi();
+}
+
+function renderCamError(){
+  var slot = $("cam-error-slot");
+  if (!slot) return;
+  slot.innerHTML = cam.error
+    ? '<div class="cam-error" role="alert">' + esc(cam.error) + '</div>' : "";
+}
+function updateCamPreview(){
+  var placeholder = $("cam-placeholder"), frame = $("cam-frame"),
+      hint = $("cam-frame-hint");
+  if (!placeholder) return;
+  var on = !!cam.stream;
+  placeholder.style.display = on ? "none" : "";
+  frame.style.display = on ? "" : "none";
+  hint.style.display = on ? "" : "none";
+}
+function updateCamControls(){
+  var open = $("cam-open");
+  if (!open) return;
+  open.disabled = !!cam.stream || cam.opening;
+  open.textContent = cam.opening ? "開啟中…" : "開啟鏡頭";
+  $("cam-close").disabled = !cam.stream;
+  $("cam-switch").textContent = cam.facing === "environment"
+    ? "切換到前鏡頭" : "切換到後鏡頭";
+  $("cam-facing").textContent = cam.stream
+    ? "目前用：" + (cam.mirrored ? "前鏡頭" : "後鏡頭")
+    : "優先用：" + (cam.facing === "environment" ? "後鏡頭" : "前鏡頭");
+  var liveOk = cam.liveCells && cam.liveCells.every(function(c){ return !!c; });
+  var done = cam.challenge.finished;
+  $("cam-record").disabled = !liveOk || done || cam.faceIndex >= 6;
+  $("cam-skip").disabled = done || cam.faceIndex >= 6;
+  $("cam-redo").disabled = done ||
+    (cam.faceIndex === 0 && !cam.faces[0] && !cam.skipped[0]);
+}
+
+function attachCamStream(){
+  var video = $("cam-video");
+  if (!video || !cam.stream) return;
+  video.srcObject = cam.stream;
+  video.className = cam.mirrored ? "mirror" : "";
+  var p = video.play();
+  if (p && p.catch) p.catch(function(){});
+  startCamSampling();
+}
+function openCamera(){
+  if (cam.stream || cam.opening) return;
+  cam.error = "";
+  renderCamError();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    cam.error = "這個瀏覽器或環境不支援開啟鏡頭。視訊辨識需要用支援相機的瀏覽器" +
+      "（通常要用 https 網站開啟；下載的離線檔案在有些瀏覽器裡不能用鏡頭）。" +
+      "其他功能不受影響，照樣可以玩。";
+    renderCamError();
+    updateCamControls();
+    return;
+  }
+  cam.opening = true;
+  updateCamControls();
+  attemptOpenCamera({
+    video:{facingMode:{ideal:cam.facing},
+           width:{ideal:1280}, height:{ideal:720}},
+    audio:false
+  }, false);
+}
+function attemptOpenCamera(constraints, isFallback){
+  navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+    cam.opening = false;
+    if (gamesTab !== "camera"){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      return;
+    }
+    cam.stream = stream;
+    var track = stream.getVideoTracks()[0];
+    var actual = track && track.getSettings
+      ? track.getSettings().facingMode : null;
+    cam.mirrored = actual ? actual === "user" : cam.facing === "user";
+    if (track){
+      track.onended = function(){
+        if (cam.stream === stream){
+          stopCamera();
+          cam.error = "鏡頭已停止（可能被其他程式佔用，或裝置被拔掉）。" +
+            "按「開啟鏡頭」可以再試一次。";
+          renderCamError();
+          updateCamControls();
+        }
+      };
+    }
+    attachCamStream();
+    updateCamPreview();
+    updateCamLive();
+    updateCamControls();
+  }).catch(function(err){
+    var name = err && err.name ? err.name : "";
+    if (!isFallback && (name === "OverconstrainedError" ||
+                        name === "NotFoundError")){
+      /* 指定的鏡頭找不到，退回一般鏡頭再試一次 */
+      attemptOpenCamera({video:true, audio:false}, true);
+      return;
+    }
+    cam.opening = false;
+    if (name === "NotAllowedError" || name === "SecurityError"){
+      cam.error = "你拒絕了鏡頭權限，所以看不到方塊。想用的話，到瀏覽器的" +
+        "網站設定裡允許這個頁面使用相機，再按「開啟鏡頭」。影像只在這台裝置" +
+        "辨識，不會上傳。";
+    } else if (name === "NotFoundError" || name === "OverconstrainedError"){
+      cam.error = "找不到鏡頭。這台裝置可能沒有相機，或相機被停用了。" +
+        "換一台有鏡頭的手機或電腦再試試，其他功能照樣可以玩。";
+    } else if (name === "NotReadableError" || name === "AbortError"){
+      cam.error = "鏡頭打不開，可能正被其他程式佔用。先關掉其他用相機的" +
+        "程式，再按「開啟鏡頭」。";
+    } else {
+      cam.error = "鏡頭開啟失敗（" + (name || "未知錯誤") + "）。" +
+        "可以再按一次「開啟鏡頭」，或換個瀏覽器試試。";
+    }
+    renderCamError();
+    updateCamControls();
+  });
+}
+function stopCamera(){
+  if (cam.raf){ cancelAnimationFrame(cam.raf); cam.raf = 0; }
+  if (cam.stream){
+    cam.stream.getTracks().forEach(function(t){ t.stop(); });
+    cam.stream = null;
+  }
+  cam.opening = false;
+  cam.liveCells = null;
+  var video = $("cam-video");
+  if (video) video.srcObject = null;
+  updateCamPreview();
+  updateCamLive();
+  updateCamControls();
+}
+function switchCamera(){
+  cam.facing = cam.facing === "environment" ? "user" : "environment";
+  if (cam.stream){
+    stopCamera();
+    openCamera();
+  } else {
+    updateCamControls();
+  }
+}
+window.addEventListener("pagehide", function(){ stopCamera(); });
+
+function startCamSampling(){
+  if (cam.raf) return;
+  var last = 0;
+  function loop(t){
+    if (!cam.stream){ cam.raf = 0; return; }
+    if (t - last > 120){
+      last = t;
+      sampleCamFrame();
+    }
+    cam.raf = requestAnimationFrame(loop);
+  }
+  cam.raf = requestAnimationFrame(loop);
+}
+function medianOf(values){
+  values.sort(function(a,b){ return a - b; });
+  return values[Math.floor(values.length / 2)];
+}
+function sampleCamFrame(){
+  var video = $("cam-video");
+  if (!video || video.readyState < 2 || !video.videoWidth) return;
+  var wrap = video.parentElement;
+  if (!wrap || !wrap.clientWidth) return;
+  if (!cam.canvas){
+    cam.canvas = document.createElement("canvas");
+    cam.canvas.width = 180;
+    cam.canvas.height = 180;
+  }
+  var ctx = cam.canvas.getContext("2d", {willReadFrequently:true});
+  var rect = camSourceSquare(video.videoWidth, video.videoHeight,
+                             wrap.clientWidth, wrap.clientHeight);
+  ctx.save();
+  if (cam.mirrored){ ctx.translate(180, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, rect.x, rect.y, rect.size, rect.size, 0, 0, 180, 180);
+  ctx.restore();
+  var cells = [];
+  for (var row = 0; row < 3; row++){
+    for (var col = 0; col < 3; col++){
+      /* 取每格中央一小塊（約格寬 37%）的中位數，避開格線、邊緣和反光點 */
+      var cx = col * 60 + 30, cy = row * 60 + 30, half = 11;
+      var data;
+      try {
+        data = ctx.getImageData(cx - half, cy - half, half * 2, half * 2).data;
+      } catch (e) { return; }
+      var rs = [], gs = [], bs = [];
+      for (var i = 0; i < data.length; i += 8){
+        rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+      }
+      cells.push(classifyCamColor(medianOf(rs), medianOf(gs), medianOf(bs)));
+    }
+  }
+  cam.liveCells = cells;
+  updateCamLive();
+  updateCamControls();
+}
+function updateCamLive(){
+  var grid = $("cam-live-grid"), status = $("cam-live-status");
+  if (!grid || !status) return;
+  var cells = grid.querySelectorAll("[data-cam-cell]");
+  if (!cam.liveCells){
+    cells.forEach(function(cell){
+      cell.style.background = "";
+      cell.style.color = "";
+      cell.textContent = "?";
+    });
+    status.textContent = cam.stream
+      ? "辨識中…把方塊一面對齊框框"
+      : "開啟鏡頭後，這裡會即時顯示辨識到的顏色";
+    status.className = "cam-live-status";
+    return;
+  }
+  cam.liveCells.forEach(function(code, i){
+    var cell = cells[i];
+    if (code && CAM_COLORS[code]){
+      cell.style.background = CAM_COLORS[code].hex;
+      cell.style.color = CAM_COLORS[code].fg;
+      cell.textContent = CAM_COLORS[code].name;
+    } else {
+      cell.style.background = "#3a3a44";
+      cell.style.color = "#ffffff";
+      cell.textContent = "?";
+    }
+  });
+  var first = cam.liveCells[0];
+  var allSame = first && cam.liveCells.every(function(c){ return c === first; });
+  if (allSame){
+    status.textContent = "這一面完成了 ✓（" + CAM_COLORS[first].name + "色）";
+    status.className = "cam-live-status done";
+  } else if (cam.liveCells.some(function(c){ return !c; })){
+    status.textContent = "有格子太暗看不出來，靠近一點、光線亮一點";
+    status.className = "cam-live-status";
+  } else {
+    var counts = {};
+    cam.liveCells.forEach(function(c){ counts[c] = (counts[c] || 0) + 1; });
+    var best = Object.keys(counts).sort(function(a,b){
+      return counts[b] - counts[a];
+    })[0];
+    status.textContent = "還沒同色：最多的是" + CAM_COLORS[best].name +
+      "色 " + counts[best] + "/9 格";
+    status.className = "cam-live-status";
+  }
+}
+
+function nextCamIndex(from){
+  var i;
+  for (i = from + 1; i < 6; i++){
+    if (!cam.faces[i] && !cam.skipped[i]) return i;
+  }
+  for (i = 0; i <= from && i < 6; i++){
+    if (!cam.faces[i] && !cam.skipped[i]) return i;
+  }
+  return 6;
+}
+function afterCamFacesChanged(){
+  var verdict = camVerdict(cam.faces);
+  if (verdict.solved && cam.challenge.running) finishCamChallenge();
+  renderCamFaces();
+  updateCamChallengeUi();
+}
+function recordCamFace(){
+  if (cam.faceIndex >= 6 || cam.challenge.finished) return;
+  if (!cam.liveCells || cam.liveCells.some(function(c){ return !c; })) return;
+  cam.faces[cam.faceIndex] = cam.liveCells.slice();
+  cam.skipped[cam.faceIndex] = false;
+  cam.faceIndex = nextCamIndex(cam.faceIndex);
+  afterCamFacesChanged();
+}
+function skipCamFace(){
+  if (cam.faceIndex >= 6 || cam.challenge.finished) return;
+  cam.faces[cam.faceIndex] = null;
+  cam.skipped[cam.faceIndex] = true;
+  cam.faceIndex = nextCamIndex(cam.faceIndex);
+  afterCamFacesChanged();
+}
+function redoCamFace(){
+  if (cam.challenge.finished) return;
+  var target = cam.faceIndex >= 6 ? 5 : cam.faceIndex - 1;
+  if (target < 0) return;
+  cam.faces[target] = null;
+  cam.skipped[target] = false;
+  cam.faceIndex = target;
+  afterCamFacesChanged();
+}
+function clearCamCheck(){
+  cam.faces = [null,null,null,null,null,null];
+  cam.skipped = [false,false,false,false,false,false];
+  cam.faceIndex = 0;
+  if (cam.challenge.finished){
+    cam.challenge.finished = false;
+    cam.challenge.elapsedMs = 0;
+    cam.notice = "";
+  } else if (cam.challenge.running){
+    cam.notice = "重新檢查，計時繼續跑！";
+  }
+  afterCamFacesChanged();
+}
+function renderCamFaces(){
+  var steps = $("cam-steps");
+  if (!steps) return;
+  steps.innerHTML = CAM_FACE_NAMES.map(function(name, i){
+    var cls = "cam-step" + (i === cam.faceIndex ? " now"
+      : cam.faces[i] ? " done" : "");
+    var mark = cam.faces[i] ? " ✓" : cam.skipped[i] ? "（跳過）" : "";
+    return '<span class="' + cls + '">' + (i + 1) + " " + name + "面" +
+      mark + "</span>";
+  }).join("");
+  $("cam-prompt").textContent = cam.faceIndex < 6
+    ? "現在拍第 " + (cam.faceIndex + 1) + " 面：「" +
+      CAM_FACE_NAMES[cam.faceIndex] + "面」——把" +
+      CAM_FACE_NAMES[cam.faceIndex] +
+      "面正對鏡頭、填滿框框，顏色對了就按「記錄這一面」。"
+    : "六面都處理完了，看下面的結果！";
+  $("cam-faces").innerHTML = CAM_FACE_NAMES.map(function(name, i){
+    var face = cam.faces[i], cells = "";
+    for (var j = 0; j < 9; j++){
+      var code = face ? face[j] : null;
+      cells += '<div class="cam-face-cell' + (code ? "" : " empty") + '"' +
+        (code ? ' style="background:' + CAM_COLORS[code].hex + '"' : "") +
+        "></div>";
+    }
+    var cap = name + "面" + (face ? " ✓" : cam.skipped[i] ? "（跳過）" : "");
+    return '<div class="cam-face"><div class="cam-face-grid">' + cells +
+      '</div><div class="cap">' + cap + "</div></div>";
+  }).join("");
+  var verdict = camVerdict(cam.faces);
+  var anyDone = cam.faces.some(Boolean) || cam.skipped.some(Boolean);
+  var html = "";
+  if (verdict.solved){
+    html = '<div class="cam-verdict good" role="status">還原成功 🎉 ' +
+      "六面都是同色，中心也都不一樣！" +
+      (cam.challenge.finished
+        ? "挑戰用了 " + formatTime(cam.challenge.elapsedMs) +
+          " 秒（包含檢查六面的時間）。"
+        : "") + "</div>";
+  } else if (verdict.complete){
+    var reasons = [];
+    if (verdict.badFaces.length){
+      reasons.push(verdict.badFaces.map(function(i){
+        return CAM_FACE_NAMES[i] + "面";
+      }).join("、") + "顏色不統一");
+    }
+    if (verdict.duplicateCenters){
+      reasons.push("中心顏色有重複，可能是同一面拍了兩次");
+    }
+    html = '<div class="cam-verdict" role="status">還沒還原：' +
+      reasons.join("；") + "。" +
+      (cam.challenge.running ? "計時還在跑，" : "") +
+      "按「重拍上一面」或「重新檢查」再試一次。</div>";
+  } else if (anyDone){
+    html = '<div class="cam-verdict" role="status">還差 ' +
+      verdict.missing.length + " 面沒拍：" +
+      verdict.missing.map(function(i){
+        return CAM_FACE_NAMES[i] + "面";
+      }).join("、") + "。</div>";
+  }
+  $("cam-verdict-slot").innerHTML = html;
+  updateCamControls();
+}
+
+function startCamChallenge(){
+  cam.faces = [null,null,null,null,null,null];
+  cam.skipped = [false,false,false,false,false,false];
+  cam.faceIndex = 0;
+  cam.challenge = {running:true, finished:false,
+                   startAt:performance.now(), elapsedMs:0};
+  cam.notice = cam.stream
+    ? "計時開始！轉完後依序給鏡頭看六面，全部通過自動停表。"
+    : "計時開始了！鏡頭還沒開，先按上面的「開啟鏡頭」。";
+  if (cam.timerInterval) clearInterval(cam.timerInterval);
+  cam.timerInterval = setInterval(updateCamChallengeUi, 47);
+  renderCamFaces();
+  updateCamChallengeUi();
+}
+function stopCamChallenge(solved){
+  if (!cam.challenge.running) return;
+  cam.challenge.elapsedMs = Math.round(performance.now() - cam.challenge.startAt);
+  cam.challenge.running = false;
+  cam.challenge.finished = !!solved;
+  if (cam.timerInterval){ clearInterval(cam.timerInterval); cam.timerInterval = 0; }
+  cam.notice = solved
+    ? "挑戰完成 🎉 " + formatTime(cam.challenge.elapsedMs) +
+      " 秒（包含檢查六面的時間）！"
+    : "已停止計時：" + formatTime(cam.challenge.elapsedMs) + " 秒。";
+  updateCamChallengeUi();
+}
+function finishCamChallenge(){ stopCamChallenge(true); }
+function updateCamChallengeUi(){
+  var timerEl = $("cam-timer");
+  if (!timerEl) return;
+  var ms = cam.challenge.running
+    ? performance.now() - cam.challenge.startAt
+    : cam.challenge.elapsedMs;
+  timerEl.textContent = formatTime(ms);
+  $("cam-challenge-note").textContent = cam.notice;
+  $("cam-challenge-btn").textContent = cam.challenge.running
+    ? "停止計時"
+    : cam.challenge.finished ? "再挑戰一次" : "開始計時挑戰";
+}
+
+/* ================= 背景音樂（原創 Lo-fi，WebAudio 即時生成） =================
+   76 BPM、Cmaj7–Am7–Fmaj7–G6 循環，柔和電鋼琴 + 輕底鼓/沙沙帽子聲 +
+   很小聲的黑膠噪點，旋律稀疏。沒有外部音樂檔，離線也能播。
+   預設關閉，按了才播；記住開關偏好，但下次打開要等使用者互動才出聲。 */
+var MUSIC_KEY = "cube-zero-music-v1";
+var MUSIC_BPM = 76;
+var MUSIC_CHORDS = [
+  {bass:36, fifth:43, tones:[64,67,71]},  /* Cmaj7 */
+  {bass:33, fifth:40, tones:[60,64,67]},  /* Am7 */
+  {bass:29, fifth:36, tones:[57,60,64]},  /* Fmaj7 */
+  {bass:31, fifth:38, tones:[59,62,64]}   /* G6 */
+];
+/* 稀疏的原創旋律：64 步（4 小節）裡只有 8 個音 */
+var MUSIC_MELODY = {6:76, 12:74, 20:72, 27:69, 38:72, 44:69, 54:71, 58:74};
+var music = {
+  on:false, playing:false, ctx:null, master:null, delaySend:null,
+  noiseBuf:null, timer:0, step:0, nextTime:0, suspendTimer:0,
+  scheduledNotes:0
+};
+try { music.on = window.localStorage.getItem(MUSIC_KEY) === "on"; } catch (e) {}
+window.__cubeZeroMusic = music; /* 方便檢查播放狀態 */
+
+function musicBtnHtml(){
+  return '<button type="button" class="pill music-btn' + (music.on ? " on" : "") +
+    '" data-music-toggle aria-pressed="' + music.on + '" aria-label="背景音樂開關">' +
+    "🎵 音樂：" + (music.on ? "開" : "關") + "</button>";
+}
+function renderMusicBtns(){
+  document.querySelectorAll("[data-music-toggle]").forEach(function(btn){
+    btn.textContent = "🎵 音樂：" + (music.on ? "開" : "關");
+    btn.className = "pill music-btn" + (music.on ? " on" : "");
+    btn.setAttribute("aria-pressed", String(music.on));
+  });
+}
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+function ensureMusicCtx(){
+  if (music.ctx) return true;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  var ctx = new AC();
+  music.ctx = ctx;
+
+  var comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -24; comp.ratio.value = 4;
+  comp.connect(ctx.destination);
+
+  var warmth = ctx.createBiquadFilter();
+  warmth.type = "lowpass"; warmth.frequency.value = 6500;
+  warmth.connect(comp);
+
+  music.master = ctx.createGain();
+  music.master.gain.value = 0;
+  music.master.connect(warmth);
+
+  /* 輕輕的回聲，讓電鋼琴有空間感 */
+  var delay = ctx.createDelay(1);
+  delay.delayTime.value = 60 / MUSIC_BPM / 2;
+  var fb = ctx.createGain(); fb.gain.value = 0.22;
+  var fbFilter = ctx.createBiquadFilter();
+  fbFilter.type = "lowpass"; fbFilter.frequency.value = 1800;
+  var wet = ctx.createGain(); wet.gain.value = 0.14;
+  delay.connect(fbFilter); fbFilter.connect(fb); fb.connect(delay);
+  delay.connect(wet); wet.connect(music.master);
+  music.delaySend = ctx.createGain();
+  music.delaySend.connect(delay);
+
+  /* 共用噪音 buffer（帽子聲、鼓、黑膠） */
+  var len = ctx.sampleRate * 2;
+  music.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var data = music.noiseBuf.getChannelData(0);
+  for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+  /* 黑膠底噪：很小聲，一直循環，靠 master 淡入淡出控制 */
+  var vinyl = ctx.createBufferSource();
+  vinyl.buffer = music.noiseBuf; vinyl.loop = true;
+  var vHp = ctx.createBiquadFilter(); vHp.type = "highpass"; vHp.frequency.value = 900;
+  var vLp = ctx.createBiquadFilter(); vLp.type = "lowpass"; vLp.frequency.value = 3600;
+  var vGain = ctx.createGain(); vGain.gain.value = 0.0035;
+  vinyl.connect(vHp); vHp.connect(vLp); vLp.connect(vGain); vGain.connect(music.master);
+  vinyl.start();
+  return true;
+}
+
+function epNote(midi, time, vel, dur){
+  var ctx = music.ctx;
+  var filter = ctx.createBiquadFilter();
+  filter.type = "lowpass"; filter.frequency.value = 1500 + vel * 6000;
+  var env = ctx.createGain();
+  env.gain.setValueAtTime(0, time);
+  env.gain.linearRampToValueAtTime(vel, time + 0.01);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  filter.connect(env); env.connect(music.master); env.connect(music.delaySend);
+  var osc = ctx.createOscillator();
+  osc.type = "triangle"; osc.frequency.value = midiHz(midi);
+  osc.connect(filter); osc.start(time); osc.stop(time + dur + 0.05);
+  var bell = ctx.createOscillator();
+  bell.type = "sine"; bell.frequency.value = midiHz(midi) * 2;
+  var bellGain = ctx.createGain(); bellGain.gain.value = 0.32;
+  bell.connect(bellGain); bellGain.connect(filter);
+  bell.start(time); bell.stop(time + dur + 0.05);
+  music.scheduledNotes++;
+}
+function bassNote(midi, time, vel){
+  var ctx = music.ctx;
+  var filter = ctx.createBiquadFilter();
+  filter.type = "lowpass"; filter.frequency.value = 520;
+  var env = ctx.createGain();
+  env.gain.setValueAtTime(0, time);
+  env.gain.linearRampToValueAtTime(vel, time + 0.015);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + 0.95);
+  filter.connect(env); env.connect(music.master);
+  ["sine","triangle"].forEach(function(type, i){
+    var osc = ctx.createOscillator();
+    osc.type = type; osc.frequency.value = midiHz(midi);
+    var g = ctx.createGain(); g.gain.value = i === 0 ? 1 : 0.4;
+    osc.connect(g); g.connect(filter);
+    osc.start(time); osc.stop(time + 1);
+  });
+  music.scheduledNotes++;
+}
+function kick(time, vel){
+  var ctx = music.ctx;
+  var osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(118, time);
+  osc.frequency.exponentialRampToValueAtTime(44, time + 0.12);
+  var env = ctx.createGain();
+  env.gain.setValueAtTime(vel, time);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + 0.2);
+  osc.connect(env); env.connect(music.master);
+  osc.start(time); osc.stop(time + 0.22);
+  music.scheduledNotes++;
+}
+function noiseHit(time, vel, dur, filterType, freq){
+  var ctx = music.ctx;
+  var src = ctx.createBufferSource();
+  src.buffer = music.noiseBuf;
+  src.playbackRate.value = 0.9 + Math.random() * 0.2;
+  var filter = ctx.createBiquadFilter();
+  filter.type = filterType; filter.frequency.value = freq;
+  var env = ctx.createGain();
+  env.gain.setValueAtTime(vel, time);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  src.connect(filter); filter.connect(env); env.connect(music.master);
+  src.start(time, Math.random() * 1.5); src.stop(time + dur + 0.02);
+  music.scheduledNotes++;
+}
+function scheduleMusicStep(step, time){
+  var bar = Math.floor(step / 16) % 4, s = step % 16;
+  var chord = MUSIC_CHORDS[bar];
+  if (s === 0 || s === 10){
+    var vel = s === 0 ? 0.055 : 0.04;
+    chord.tones.forEach(function(midi, i){
+      epNote(midi, time + i * 0.014, vel, 1.9);
+    });
+  }
+  if (s === 7 && bar % 2 === 1){
+    epNote(chord.tones[chord.tones.length - 1], time, 0.03, 1.2);
+  }
+  if (s === 0) bassNote(chord.bass, time, 0.15);
+  if (s === 10 && (bar === 1 || bar === 3)) bassNote(chord.fifth, time, 0.1);
+  if (s === 0 || s === 10) kick(time, 0.3);
+  if (s === 7 && bar === 2) kick(time, 0.16);
+  if (s === 4 || s === 12) noiseHit(time, 0.1, 0.13, "bandpass", 1750);
+  if (s % 2 === 0) noiseHit(time, s % 4 === 2 ? 0.045 : 0.03, 0.05, "highpass", 7200);
+  if (s === 14 && bar === 3) noiseHit(time, 0.04, 0.28, "highpass", 6800);
+  if (s === 15 && bar === 1) noiseHit(time, 0.016, 0.04, "highpass", 7600);
+  if (MUSIC_MELODY[step]) epNote(MUSIC_MELODY[step], time, 0.085, 1.7);
+  /* 黑膠小爆點，偶爾出現 */
+  if (Math.random() < 0.3){
+    noiseHit(time + Math.random() * 0.15, 0.008 + Math.random() * 0.016,
+             0.015 + Math.random() * 0.02, "highpass", 2200);
+  }
+}
+function musicScheduler(){
+  var ctx = music.ctx;
+  if (!ctx || !music.playing) return;
+  var stepDur = 60 / MUSIC_BPM / 4;
+  /* 分頁切走回來時不要把過去的音一次爆出來 */
+  if (music.nextTime < ctx.currentTime - 0.1) music.nextTime = ctx.currentTime + 0.05;
+  while (music.nextTime < ctx.currentTime + 0.6){
+    var swing = music.step % 2 === 1 ? 0.028 : 0;
+    scheduleMusicStep(music.step, music.nextTime + swing);
+    music.step = (music.step + 1) % 64;
+    music.nextTime += stepDur;
+  }
+}
+function startMusic(){
+  if (music.playing) return;
+  if (!ensureMusicCtx()) return;
+  if (music.suspendTimer){ clearTimeout(music.suspendTimer); music.suspendTimer = 0; }
+  music.ctx.resume();
+  var now = music.ctx.currentTime;
+  music.master.gain.cancelScheduledValues(now);
+  music.master.gain.setTargetAtTime(0.6, now, 0.35);
+  music.step = 0;
+  music.nextTime = now + 0.08;
+  music.playing = true;
+  if (music.timer) clearInterval(music.timer);
+  music.timer = setInterval(musicScheduler, 100);
+  musicScheduler();
+}
+function stopMusic(){
+  if (!music.playing) return;
+  music.playing = false;
+  if (music.timer){ clearInterval(music.timer); music.timer = 0; }
+  var now = music.ctx.currentTime;
+  music.master.gain.cancelScheduledValues(now);
+  music.master.gain.setTargetAtTime(0, now, 0.18);
+  music.suspendTimer = setTimeout(function(){
+    music.suspendTimer = 0;
+    if (!music.on && music.ctx && music.ctx.state === "running") music.ctx.suspend();
+  }, 800);
+}
+function toggleMusic(){
+  /* 上次記得是開、但這次還沒出聲：按下去是開始播，不是關掉 */
+  if (music.on && !music.playing){ startMusic(); renderMusicBtns(); return; }
+  music.on = !music.on;
+  try { window.localStorage.setItem(MUSIC_KEY, music.on ? "on" : "off"); } catch (e) {}
+  if (music.on) startMusic(); else stopMusic();
+  renderMusicBtns();
+}
+function initMusic(){
+  renderMusicBtns();
+  /* 用事件代理：切分頁重建 DOM 後按鈕一樣能按，音樂也不會中斷或疊加 */
+  document.addEventListener("click", function(ev){
+    if (ev.target.closest && ev.target.closest("[data-music-toggle]")) toggleMusic();
+  });
+  if (music.on){
+    /* 記得上次是開的：等使用者第一次互動（點任何地方或按鍵）才出聲 */
+    var firstInteraction = function(ev){
+      /* 歡迎訪問期間先不出聲；訪問裡按音樂開關則照常開關 */
+      if (ev.target && ev.target.closest &&
+          (ev.target.closest("[data-music-toggle]") ||
+           ev.target.closest("[data-welcome-root]"))) return;
+      window.removeEventListener("pointerdown", firstInteraction);
+      window.removeEventListener("keydown", firstInteraction);
+      if (music.on && !music.playing) startMusic();
+    };
+    window.addEventListener("pointerdown", firstInteraction);
+    window.addEventListener("keydown", firstInteraction);
+  }
+}
+
+/* ================= 歡迎訪問 =================
+   第一次打開先問兩題，答案存在自己的 key（不動成績/設定/音樂的 key），
+   之後不再自動跳出；頁面上的「重做訪問」可以再打開。 */
+var WELCOME_KEY = "cube-zero-welcome-v1";
+var WELCOME_LEVELS = [
+  {label:"新手", desc:"剛開始學，先慢慢來"},
+  {label:"會一點", desc:"會轉了，正在練更快"},
+  {label:"大佬", desc:"衝速度、拚成績的那種"}
+];
+var WELCOME_METHODS = [
+  {label:"CFOP", desc:"十字＋F2L＋OLL＋PLL"},
+  {label:"層先法", desc:"一層一層慢慢解"},
+  {label:"橋式（Roux）", desc:"先做左右兩座橋"},
+  {label:"ZZ", desc:"先把邊的方向弄好"},
+  {label:"還不會", desc:"還沒學會怎麼解"},
+  {label:"其他", desc:"上面都不是"}
+];
+var welcome = {level:null, method:null, reopened:false, saved:null};
+function loadWelcomeAnswers(){
+  try {
+    var parsed = JSON.parse(window.localStorage.getItem(WELCOME_KEY) || "null");
+    if (!parsed) return null;
+    var levelOk = WELCOME_LEVELS.some(function(o){ return o.label === parsed.level; });
+    var methodOk = WELCOME_METHODS.some(function(o){ return o.label === parsed.method; });
+    if (levelOk && methodOk) return {level:parsed.level, method:parsed.method};
+  } catch (e) {}
+  return null;
+}
+function saveWelcomeAnswers(){
+  welcome.saved = {level:welcome.level, method:welcome.method};
+  try {
+    window.localStorage.setItem(WELCOME_KEY, JSON.stringify({
+      level:welcome.level, method:welcome.method,
+      answeredAt:new Date().toISOString()
+    }));
+  } catch (e) {}
+}
+function welcomeStickersHtml(){
+  return '<div class="welcome-stickers" aria-hidden="true">' +
+    FACES.map(function(f){
+      return '<i style="background:' + FACE_COLORS[f] + '"></i>';
+    }).join("") + "</div>";
+}
+function welcomeOptionsHtml(options, attr, twoCol){
+  return '<div class="welcome-options' + (twoCol ? " two" : "") + '">' +
+    options.map(function(o){
+      return '<button type="button" class="welcome-option" ' + attr + '="' +
+        esc(o.label) + '"><span class="t">' + esc(o.label) + '</span>' +
+        '<span class="d">' + esc(o.desc) + "</span></button>";
+    }).join("") + "</div>";
+}
+function welcomeCardHtml(inner){
+  return '<div class="welcome-overlay" data-welcome-root>' +
+    '<div class="welcome-card" role="dialog" aria-modal="true" ' +
+      'aria-labelledby="welcome-title">' +
+      (welcome.reopened
+        ? '<button type="button" class="welcome-close" data-welcome-close ' +
+          'aria-label="關閉訪問">✕</button>'
+        : "") +
+      welcomeStickersHtml() + inner +
+      '<div class="welcome-music">' + musicBtnHtml() +
+        '<span class="small dim">想邊轉邊聽輕鬆 Lo-fi，可以先在這裡開音樂</span>' +
+      "</div>" +
+    "</div></div>";
+}
+function renderWelcomeStep(step){
+  var slot = $("welcome-slot");
+  if (!slot) return;
+  var inner = "";
+  if (step === 1 || step === 2){
+    inner =
+      '<p class="welcome-progress">歡迎來到零號魔方 · 小訪問' +
+        '<span class="welcome-dots" aria-hidden="true">' +
+          '<i class="on"></i><i' + (step === 2 ? ' class="on"' : "") + "></i>" +
+        "</span></p>" +
+      '<h2 class="welcome-q" id="welcome-title" tabindex="-1">' +
+        (step === 1 ? "你是新手還是大佬？" : "你會什麼解法？") + "</h2>" +
+      '<p class="welcome-sub">第 ' + step + " 題 / 共 2 題，點一個最像你的就好。</p>" +
+      (step === 1
+        ? welcomeOptionsHtml(WELCOME_LEVELS, "data-welcome-level", false)
+        : welcomeOptionsHtml(WELCOME_METHODS, "data-welcome-method", true)) +
+      (step === 2
+        ? '<div class="welcome-foot">' +
+            '<button type="button" class="welcome-back" data-welcome-back>← 上一題</button>' +
+          "</div>"
+        : "");
+  } else {
+    var tip = welcome.level === "新手"
+      ? "先去公式區看看白話公式，照著「右、上、拉」慢慢轉，很快就會了。"
+      : welcome.level === "大佬"
+        ? "來挑戰計時器衝速度，看看能不能刷新你的最佳成績！"
+        : "去虛擬魔方輕滑練手感，再用計時器看看自己進步了多少。";
+    inner =
+      '<p class="welcome-progress">訪問完成' +
+        '<span class="welcome-dots" aria-hidden="true"><i class="on"></i><i class="on"></i></span></p>' +
+      '<h2 class="welcome-q" id="welcome-title" tabindex="-1">' +
+        '<span class="bounce" aria-hidden="true">🎉</span> 祝你玩得愉快！</h2>' +
+      '<div class="welcome-answer">' +
+        "<span>" + esc(welcome.level) + "</span>" +
+        "<span>解法：" + esc(welcome.method) + "</span>" +
+      "</div>" +
+      '<p class="welcome-sub" style="margin-top:.9rem">' + esc(tip) + "</p>" +
+      '<button type="button" class="btn-accent welcome-start" data-welcome-start>開始玩</button>';
+  }
+  slot.innerHTML = welcomeCardHtml(inner);
+  var title = $("welcome-title");
+  if (title) title.focus({preventScroll:true});
+}
+function openWelcome(reopened){
+  welcome.reopened = !!reopened;
+  welcome.level = null;
+  welcome.method = null;
+  document.body.style.overflow = "hidden";
+  renderWelcomeStep(1);
+}
+function closeWelcome(){
+  var slot = $("welcome-slot");
+  if (slot) slot.innerHTML = "";
+  document.body.style.overflow = "";
+  if (document.activeElement && document.activeElement.blur) {
+    document.activeElement.blur();
+  }
+}
+function initWelcome(){
+  welcome.saved = loadWelcomeAnswers();
+  var redo = $("welcome-redo");
+  if (redo) redo.addEventListener("click", function(){ openWelcome(true); });
+
+  var slot = $("welcome-slot");
+  if (!slot) return;
+  slot.addEventListener("click", function(ev){
+    var target = ev.target.closest ? ev.target : null;
+    if (!target) return;
+    var levelBtn = target.closest("[data-welcome-level]");
+    var methodBtn = target.closest("[data-welcome-method]");
+    if (levelBtn){
+      welcome.level = levelBtn.getAttribute("data-welcome-level");
+      renderWelcomeStep(2);
+    } else if (methodBtn){
+      welcome.method = methodBtn.getAttribute("data-welcome-method");
+      saveWelcomeAnswers();
+      renderWelcomeStep(3);
+    } else if (target.closest("[data-welcome-back]")){
+      renderWelcomeStep(1);
+    } else if (target.closest("[data-welcome-start]") ||
+               target.closest("[data-welcome-close]")){
+      closeWelcome();
+    }
+  });
+  slot.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && welcome.reopened){ closeWelcome(); return; }
+    if (ev.key !== "Tab") return;
+    /* 焦點留在卡片裡，Tab 到底就繞回來 */
+    var focusables = slot.querySelectorAll("button");
+    if (!focusables.length) return;
+    var first = focusables[0], last = focusables[focusables.length - 1];
+    if (ev.shiftKey && document.activeElement === first){
+      ev.preventDefault(); last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last){
+      ev.preventDefault(); first.focus();
+    }
+  });
+
+  if (!welcome.saved) openWelcome(false);
 }
 
 /* ================= 下載自己 ================= */
@@ -2304,10 +3723,18 @@ function init(){
 
   document.querySelectorAll("[data-jump]").forEach(function(btn){
     btn.addEventListener("click", function(){
+      var openTab = btn.getAttribute("data-games-open");
+      if (openTab && gamesTab !== openTab){
+        if (openTab !== "cube") vcubeCancelAnim();
+        if (openTab !== "camera") stopCamera();
+        gamesTab = openTab;
+        renderGames();
+      }
       var el = $(btn.getAttribute("data-jump"));
       if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
     });
   });
+  initMusic();
   $("download-btn").addEventListener("click", downloadSelf);
   $("new-scramble").addEventListener("click", newScramble);
 
@@ -2365,6 +3792,7 @@ function init(){
   renderGames();
   renderHistory();
   renderSettings();
+  initWelcome();
 }
 init();
 
