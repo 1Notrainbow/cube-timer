@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>魔術方塊計時器</title>
+<title>零號魔方 Cube Zero</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317171c'/%3E%3Crect x='7' y='7' width='14' height='14' rx='3' fill='%23e3352b'/%3E%3Crect x='25' y='7' width='14' height='14' rx='3' fill='%23f8f8f8'/%3E%3Crect x='43' y='7' width='14' height='14' rx='3' fill='%2300a651'/%3E%3Crect x='7' y='25' width='14' height='14' rx='3' fill='%23ffd500'/%3E%3Crect x='25' y='25' width='14' height='14' rx='3' fill='%230051ba'/%3E%3Crect x='43' y='25' width='14' height='14' rx='3' fill='%23ff7a1a'/%3E%3Crect x='7' y='43' width='14' height='14' rx='3' fill='%2300a651'/%3E%3Crect x='25' y='43' width='14' height='14' rx='3' fill='%23e3352b'/%3E%3Crect x='43' y='43' width='14' height='14' rx='3' fill='%23ffd500'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -33,6 +33,7 @@ main{max-width:42rem;margin:0 auto;padding:0 1rem calc(2.5rem + max(env(safe-are
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
 button:disabled{opacity:.4;cursor:default}
 input{font:inherit;color:inherit}
+h1{font-size:1.75rem;line-height:1.2;margin:1.25rem 0 0;letter-spacing:-.01em}
 h2{font-size:1.125rem;margin:0}
 h3{margin:0}
 p{margin:0}
@@ -189,7 +190,7 @@ input[type=text],input:not([type]){width:100%;background:var(--surface-alt);bord
 <main id="app"></main>
 <script>
 "use strict";
-/* 魔術方塊計時器（下載離線版）
+/* 零號魔方 Cube Zero（下載離線版）
    單一檔案、不用網路：計時器 + CFOP 公式（F2L 41 / OLL 57 / PLL 21）+ 小遊戲。
    成績與紀錄存在這台裝置瀏覽器的 localStorage。 */
 
@@ -561,6 +562,7 @@ function lastLayerSvg(alg, mode){
 /* ================= 頁面骨架 ================= */
 function skeletonHtml(){
   return '' +
+  '<h1>零號魔方 Cube Zero</h1>' +
   '<div class="download">' +
     '<p class="txt"><b>下載離線版</b>：下載後用瀏覽器打開就能用，不用網路。' +
     '成績和遊戲紀錄存在這台裝置的瀏覽器裡。</p>' +
@@ -1921,7 +1923,7 @@ function downloadSelf(){
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
   a.href = url;
-  a.download = "魔術方塊計時器.html";
+  a.download = "零號魔方 Cube Zero.html";
   document.body.appendChild(a);
   a.click();
   a.remove();
