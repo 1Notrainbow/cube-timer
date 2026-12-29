@@ -136,9 +136,21 @@ ul.tips b{color:var(--text);font-weight:500}
 .result{margin-top:1rem;background:var(--surface);border:1px solid var(--border);
   border-radius:var(--radius);padding:1rem;text-align:center}
 .score-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;font-size:.875rem}
-.vcube-wrap{display:flex;align-items:flex-start;justify-content:center;gap:.75rem;margin-top:.75rem}
-.vcube{width:100%;max-width:18rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.vcube-wrap{display:flex;flex-direction:column;align-items:center;gap:.75rem;margin-top:.75rem}
+.vcube{width:100%;max-width:28rem;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.vcube:active{cursor:grabbing}
 .vcube svg{width:100%;height:auto;display:block}
+.vcube-hint{max-width:28rem;text-align:center;font-size:.875rem;line-height:1.55;color:var(--dim)}
+.view-row{display:flex;gap:.75rem;width:100%;max-width:28rem}
+.view-btn{flex:1;min-height:52px;border-radius:14px;background:var(--surface-alt);
+  border:1px solid var(--border);font-size:1.0625rem;font-weight:700;padding:.6rem .5rem}
+.view-btn:active{opacity:.7}
+.view-btn .s{display:block;font-size:.75rem;font-weight:400;color:var(--dim);margin-top:.1rem}
+.type-form{display:flex;gap:.5rem;width:100%;max-width:28rem}
+.type-form input{flex:1;min-width:0;font-size:1.125rem;font-weight:600}
+.type-form .btn-accent{flex-shrink:0;padding:.6rem 1.1rem}
+.type-hint{max-width:28rem;text-align:center;font-size:.875rem;line-height:1.55;color:var(--dim)}
+.type-error{max-width:28rem;text-align:center;font-size:.9375rem;font-weight:600;color:var(--accent)}
 .move-group{display:flex;align-items:center;gap:.5rem;margin-top:.5rem}
 .move-group .gl{width:2.5rem;flex-shrink:0;font-size:.875rem;font-weight:500;color:var(--dim)}
 .move-group .btns{display:grid;flex:1;gap:.5rem;grid-template-columns:repeat(3,1fr)}
@@ -583,8 +595,8 @@ function isoSvg(cellSvg, topLabelColor, size){
   return '<svg viewBox="0 0 100 98" aria-hidden="true">' +
     strip("L",[10,34],[cell,-half],[-2.5,-5]) +
     strip("B",[50,14],[cell,half],[2.5,-5]) +
-    '<text x="13" y="13" font-size="7" fill="var(--dim)">左</text>' +
-    '<text x="83" y="13" font-size="7" fill="var(--dim)">後</text>' +
+    '<text x="13" y="13" font-size="7" fill="var(--dim)" pointer-events="none">左</text>' +
+    '<text x="83" y="13" font-size="7" fill="var(--dim)" pointer-events="none">後</text>' +
     faceCells("U",[50,14],[cell,half],[-cell,half]) +
     faceCells("F",[10,34],[cell,half],[0,cell]) +
     faceCells("R",[50,54],[cell,-half],[0,cell]) +
@@ -1818,13 +1830,85 @@ function buttonGroupsFor(size){
   groups.push({label:"整顆", moves:["y","y'"]});
   return groups;
 }
+/* ---- 打字轉方塊：白話方向字解析（跟按鈕、公式同一套字） ---- */
+var PLAIN_TO_MOVE = {
+  "右":"U'", "左":"U", "右2":"U2", "左2":"U2",
+  "上":"R", "下":"R'", "上2":"R2", "下2":"R2",
+  "拉":"F", "推":"F'", "拉2":"F2", "推2":"F2",
+  "左下":"L", "左上":"L'", "左下2":"L2", "左上2":"L2",
+  "後左":"B", "後右":"B'", "後左2":"B2", "後右2":"B2",
+  "底右":"D", "底左":"D'", "底右2":"D2", "底左2":"D2",
+  "中下":"M", "中上":"M'", "中下2":"M2", "中上2":"M2",
+  "中右":"E", "中左":"E'", "中右2":"E2", "中左2":"E2",
+  "中拉":"S", "中推":"S'", "中拉2":"S2", "中推2":"S2",
+  "整顆往上翻":"x", "整顆往下翻":"x'", "整顆往上翻2":"x2", "整顆往下翻2":"x2",
+  "整顆往右轉":"y", "整顆往左轉":"y'", "整顆往右轉2":"y2", "整顆往左轉2":"y2",
+  "整顆往右倒":"z", "整顆往左倒":"z'", "整顆往右倒2":"z2", "整顆往左倒2":"z2",
+  "往右看":"y", "往左看":"y'",
+  "上（兩層）":"Rw", "下（兩層）":"Rw'",
+  "左（兩層）":"Uw", "右（兩層）":"Uw'",
+  "拉（兩層）":"Fw", "推（兩層）":"Fw'",
+  "左下（兩層）":"Lw", "左上（兩層）":"Lw'",
+  "後左（兩層）":"Bw", "後右（兩層）":"Bw'",
+  "底右（兩層）":"Dw", "底左（兩層）":"Dw'"
+};
+/* 兩層寫法的變化：半形括號、沒括號、2 加在括號前或後都可以 */
+Object.keys(PLAIN_TO_MOVE).forEach(function(key){
+  if (key.indexOf("（兩層）") < 0) return;
+  var move = PLAIN_TO_MOVE[key];
+  var base = key.replace("（兩層）", "");
+  var doubleMove = move.replace(/'$/, "") + "2";
+  [key, base + "(兩層)", base + "兩層"].forEach(function(form){
+    PLAIN_TO_MOVE[form] = move;
+  });
+  [base + "2（兩層）", base + "（兩層）2",
+   base + "2(兩層)", base + "(兩層)2",
+   base + "2兩層", base + "兩層2"].forEach(function(form){
+    PLAIN_TO_MOVE[form] = doubleMove;
+  });
+});
+var PLAIN_TOKENS = Object.keys(PLAIN_TO_MOVE).sort(function(a,b){
+  return b.length - a.length;
+});
+/* 把打的字拆成一步一步：可用空白、頓號、逗號、箭頭分隔，
+   沒分隔也能連打（右上拉下）。每一段用最長比對，
+   所以「左上」是一步 L'，想分開轉要打「左 上」。
+   看不懂就回傳 bad（那個字），整串不執行。 */
+function parsePlainMoves(text){
+  var cleaned = String(text || "")
+    .replace(/２/g, "2")
+    .replace(/\s*([（(])\s*/g, "$1")
+    .replace(/\s*([）)])\s*/g, "$1");
+  var segments = cleaned.split(/(?:->|=>|[\s、,，;；→➔➜])+/).filter(Boolean);
+  var moves = [];
+  for (var s=0; s<segments.length; s++){
+    var seg = segments[s], pos = 0;
+    while (pos < seg.length){
+      var rest = seg.slice(pos), hit = null;
+      for (var i=0; i<PLAIN_TOKENS.length; i++){
+        if (rest.indexOf(PLAIN_TOKENS[i]) === 0){ hit = PLAIN_TOKENS[i]; break; }
+      }
+      if (!hit){
+        var isPrefix = PLAIN_TOKENS.some(function(t){
+          return t.length > rest.length && t.indexOf(rest) === 0;
+        });
+        return {moves:null, bad:isPrefix ? rest : rest.charAt(0)};
+      }
+      moves.push(PLAIN_TO_MOVE[hit]);
+      pos += hit.length;
+    }
+  }
+  return {moves:moves, bad:null};
+}
+
 var vcube = {
   size: store.vcubeSize,
   stickers: solvedStickers(store.vcubeSize),
   status: "solved",       /* solved | scrambled | playing | celebrated */
   moves: 0, history: [], scrambleText: "",
   elapsedMs: 0, clockRunning: false, fromScramble: false,
-  finalResult: null, drag: null
+  finalResult: null, drag: null,
+  typeText: "", typeError: ""
 };
 function vcubeBestMs(){
   var solves = store.gameRecords.filter(function(r){
@@ -1838,7 +1922,7 @@ function vcubeResetClock(){
   vcube.elapsedMs = 0;
   vcube.clockRunning = false;
 }
-function vcubeDoMove(move, isUndo){
+function vcubeDoMove(move, isUndo, skipRender){
   var current = vcube.status;
   var nextMoves = vcube.moves + (isUndo ? -1 : 1);
   if (current === "solved" || current === "celebrated"){
@@ -1872,7 +1956,7 @@ function vcubeDoMove(move, isUndo){
                   size:vcube.size});
     }
   }
-  renderGames();
+  if (!skipRender) renderGames();
 }
 function vcubeScramble(){
   var text = generateScrambleFor(vcube.size);
@@ -1910,6 +1994,38 @@ function vcubeUndo(){
   if (!last || vcube.status === "celebrated") return;
   vcubeDoMove(invertMove(last), true);
 }
+function focusTypeInput(){
+  var el = $("vcube-type-input");
+  if (!el) return;
+  el.focus();
+  try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+}
+/* 打字轉：整串先全部看懂才轉，有一個字看不懂就一步都不轉 */
+function vcubeTypeSubmit(){
+  var input = $("vcube-type-input");
+  var text = input ? input.value : vcube.typeText;
+  var parsed = parsePlainMoves(text);
+  if (!parsed.moves || parsed.moves.length === 0){
+    vcube.typeText = text;
+    vcube.typeError = parsed.bad
+      ? "看不懂「" + parsed.bad + "」，整串都沒有轉。改好再按一次「照著轉」。"
+      : "先打幾個白話字，例如「右 上 拉 下」。";
+    renderGames();
+    focusTypeInput();
+    return;
+  }
+  vcube.typeText = "";
+  vcube.typeError = "";
+  parsed.moves.forEach(function(move){ vcubeDoMove(move, false, true); });
+  renderGames();
+  focusTypeInput();
+  /* 按 Enter 送出時，輸入法可能把剛選的字再送進新輸入框，下一瞬間再清一次 */
+  setTimeout(function(){
+    vcube.typeText = "";
+    var el = $("vcube-type-input");
+    if (el) el.value = "";
+  }, 0);
+}
 setInterval(function(){
   if (gamesTab !== "cube" || vcube.status !== "playing" || !vcube.clockRunning) return;
   vcube.elapsedMs += 50;
@@ -1934,7 +2050,7 @@ function vcubeHtml(){
   }, "#17171c", size);
 
   var statusText = vcube.status === "solved"
-      ? "按「打亂」開始挑戰，或直接拖曳方塊自由轉。"
+      ? "按「打亂」開始挑戰，或直接在方塊上輕輕滑自由轉。"
     : vcube.status === "scrambled" ? "打亂好了！開始轉的第一下就會開始計時。"
     : vcube.status === "playing"
       ? (vcube.fromScramble ? "加油，把每一面都變回同一種顏色！"
@@ -1946,9 +2062,9 @@ function vcubeHtml(){
       '" data-vcube-size="' + n + '" aria-pressed="' + (size === n) + '">' +
       n + "×" + n + "</button>";
   }).join("");
-  var html = '<p class="lead">白色朝上、綠色朝前、紅色在右邊。用手指在方塊上拖曳那一排就會轉，' +
-    "也可以按下面的白話按鈕。圖後面標「左」「後」的小條是左面和後面最上面一排，" +
-    "右邊的小展開圖可以看到全部六面。" +
+  var html = '<p class="lead">白色朝上、綠色朝前、紅色在右邊。在方塊上往想轉的方向輕輕滑一下，那一排就會轉，' +
+    "也可以在方塊下面打字轉，或按白話按鈕。圖後面標「左」「後」的小條是左面和後面最上面一排，" +
+    "方塊下面的小展開圖可以看到全部六面。" +
     (size >= 4 ? "標「兩層」的按鈕（Rw、Uw、Fw…）是外層加相鄰一層一起轉。" : "") +
     "</p>" +
     '<div class="row" style="margin-top:.75rem" role="group" ' +
@@ -1989,9 +2105,32 @@ function vcubeHtml(){
   }
 
   html += '<div class="vcube-wrap">' +
+      '<p class="vcube-hint">在方塊上往想轉的方向輕輕滑一下，那一排就會轉；' +
+        "想看另一面，點方塊下面的往左看／往右看。</p>" +
       '<div class="vcube" id="vcube-pad" role="application" ' +
-        'aria-label="虛擬魔方：拖曳貼紙轉動，或用下方按鈕">' + svg + "</div>" +
-      netHtml(net, FACE_COLORS, {2:14, 3:11, 4:9, 5:7}[size], size) +
+        'aria-label="虛擬魔方：在方塊上輕輕滑動轉動，或用下方按鈕">' + svg + "</div>" +
+      '<div class="view-row">' +
+        '<button type="button" class="view-btn" data-view="y\'" ' +
+          'aria-label="往左看，整顆往左轉">← 往左看' +
+          '<span class="s">整顆往左轉 y\'</span></button>' +
+        '<button type="button" class="view-btn" data-view="y" ' +
+          'aria-label="往右看，整顆往右轉">往右看 →' +
+          '<span class="s">整顆往右轉 y</span></button>' +
+      "</div>" +
+      '<form class="type-form" id="vcube-type-form">' +
+        '<label class="sr-only" for="vcube-type-input">打字轉方塊</label>' +
+        '<input type="text" id="vcube-type-input" value="' + esc(vcube.typeText) + '" ' +
+          'placeholder="打字轉：右 上 拉 下" autocomplete="off" ' +
+          'autocapitalize="off" spellcheck="false" enterkeyhint="go">' +
+        '<button type="submit" class="btn-accent">照著轉</button>' +
+      "</form>" +
+      (vcube.typeError
+        ? '<p class="type-error" id="vcube-type-error" role="alert">' +
+          esc(vcube.typeError) + "</p>" : "") +
+      '<p class="type-hint">用鍵盤打白話字轉方塊：「右」頂層往右、「上」右邊往上、' +
+        "「拉」前面往右。打一串按 Enter 就依序轉，也可以連打「右上拉下」；" +
+        "轉兩下加 2，如「上2」。「左上」是一步，想分開轉打「左 上」。</p>" +
+      netHtml(net, FACE_COLORS, {2:16, 3:13, 4:10, 5:8}[size], size) +
     "</div>";
 
   html += '<div style="margin-top:.75rem">' + buttonGroupsFor(size).map(function(group){
@@ -2084,6 +2223,26 @@ function renderGames(){
         vcubeDoMove(btn.getAttribute("data-vmove"), false);
       });
     });
+    $("games").querySelectorAll("[data-view]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        vcubeDoMove(btn.getAttribute("data-view"), false);
+      });
+    });
+    var typeForm = $("vcube-type-form"), typeInput = $("vcube-type-input");
+    if (typeForm && typeInput){
+      typeForm.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        vcubeTypeSubmit();
+      });
+      typeInput.addEventListener("input", function(){
+        vcube.typeText = typeInput.value;
+        if (vcube.typeError){
+          vcube.typeError = "";
+          var errEl = $("vcube-type-error");
+          if (errEl) errEl.remove();
+        }
+      });
+    }
     var padEl = $("vcube-pad");
     padEl.addEventListener("pointerdown", function(ev){
       var face = ev.target.getAttribute && ev.target.getAttribute("data-face");
@@ -2094,17 +2253,28 @@ function renderGames(){
         face: face,
         row: Number(ev.target.getAttribute("data-row") || 0),
         col: Number(ev.target.getAttribute("data-col") || 0),
-        x: ev.clientX, y: ev.clientY, pointerId: ev.pointerId
+        x: ev.clientX, y: ev.clientY, pointerId: ev.pointerId,
+        move: null, dirX: 0, dirY: 0
       };
     });
     padEl.addEventListener("pointermove", function(ev){
       var drag = vcube.drag;
       if (!drag || drag.pointerId !== ev.pointerId) return;
       var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-      if (Math.hypot(dx, dy) < 26) return;
-      var move = dragMove(drag.face, drag.row, drag.col, dx, dy, vcube.size);
+      if (!drag.move){
+        /* 輕輕滑 11px 就轉第一下 */
+        var dist = Math.hypot(dx, dy);
+        if (dist < 11) return;
+        drag.move = dragMove(drag.face, drag.row, drag.col, dx, dy, vcube.size);
+        drag.dirX = dx / dist; drag.dirY = dy / dist;
+        drag.x = ev.clientX; drag.y = ev.clientY;
+        vcubeDoMove(drag.move, false);
+        return;
+      }
+      /* 同一次滑動想再轉同一下，要沿原方向再滑 42px，避免連續誤觸 */
+      if (dx * drag.dirX + dy * drag.dirY < 42) return;
       drag.x = ev.clientX; drag.y = ev.clientY;
-      vcubeDoMove(move, false);
+      vcubeDoMove(drag.move, false);
       /* renderGames 重建了 DOM，拖曳狀態存在 vcube.drag 裡繼續用 */
     });
     function endDrag(){ vcube.drag = null; }
@@ -2153,8 +2323,8 @@ function init(){
   pad.addEventListener("pointercancel", release);
   pad.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
   /* 在計時區外放開也算放開按住 */
-  window.addEventListener("pointerup", function(){ release(); });
-  window.addEventListener("pointercancel", function(){ release(); });
+  window.addEventListener("pointerup", function(){ release(); vcube.drag = null; });
+  window.addEventListener("pointercancel", function(){ release(); vcube.drag = null; });
 
   $("inspection-toggle").addEventListener("click", function(){
     if (timer.phase !== "idle") cancelTimer();
